@@ -1,0 +1,10 @@
+{
+  "name": "Remix CloudTest Pro",
+  "description": "A feature-rich CBT platform with cloud syncing, easy question imports, and advanced analytics for seamless online testing.",
+  "requestFramePermissions": [
+    "camera"
+  ],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

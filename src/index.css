@@ -1,0 +1,324 @@
+@import "tailwindcss";
+@import "katex/dist/katex.min.css";
+
+@layer base {
+  :root {
+    --font-display: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+    --font-sans: 'DM Sans', 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+    --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+    --font-arabic: 'Amiri', 'Traditional Arabic', serif;
+    --cbt-pink-primary: #EC4899;
+    --cbt-pink-hover: #DB2777;
+    --cbt-sky-primary: #0EA5E9;
+    --cbt-sky-hover: #0284C7;
+  }
+
+  body {
+    font-family: var(--font-sans);
+    background-color: #EEF6FF;
+    background-image:
+      radial-gradient(circle at 12% 14%, rgba(125, 211, 252, 0.34), transparent 42%),
+      radial-gradient(circle at 88% 18%, rgba(244, 114, 182, 0.28), transparent 44%),
+      radial-gradient(circle at 52% 92%, rgba(186, 230, 253, 0.32), transparent 48%),
+      linear-gradient(135deg, #EAF6FF 0%, #F7F1FA 52%, #FFECF6 100%);
+    background-attachment: fixed;
+    color: #1E293B;
+  }
+
+  h1, h2, h3, h4, .font-display {
+    font-family: var(--font-display);
+  }
+}
+
+.font-arabic {
+  font-family: var(--font-arabic);
+  font-size: 1.25em;
+  line-height: 1.9;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.cbt-pinch-zoom {
+  touch-action: pan-x pan-y pinch-zoom;
+}
+
+/* Soft sky-blue & blush-pink elevation surfaces preserving existing card geometry */
+.cbt-surface {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.96) 0%, rgba(253, 248, 253, 0.94) 100%);
+  border: 1px solid rgba(244, 114, 182, 0.22);
+  box-shadow:
+    0 12px 30px -14px rgba(219, 39, 119, 0.14),
+    0 4px 12px -4px rgba(14, 165, 233, 0.11),
+    inset 0 1px 0 rgba(255, 255, 255, 0.95);
+}
+
+.cbt-inset {
+  background: linear-gradient(180deg, #F6FAFF 0%, #FFF7FB 100%);
+  border: 1px solid rgba(186, 230, 253, 0.85);
+  box-shadow: inset 0 1px 3px rgba(14, 165, 233, 0.06);
+}
+
+.cbt-nav-btn {
+  background: #FFF9FC;
+  border: 1px solid rgba(244, 114, 182, 0.28);
+  box-shadow: 0 2px 6px rgba(236, 72, 153, 0.06);
+}
+
+.cbt-primary-btn {
+  background-image: linear-gradient(135deg, #EC4899 0%, #0EA5E9 100%);
+  color: #FFFFFF;
+  box-shadow: 0 8px 20px -6px rgba(236, 72, 153, 0.32);
+}
+
+.cbt-primary-btn:hover {
+  background-image: linear-gradient(135deg, #DB2777 0%, #0284C7 100%);
+}
+
+/* Lightweight falling study icons animation (GPU compositor transform + opacity only) */
+@keyframes cbt-study-fall {
+  0% {
+    transform: translate3d(0, -10vh, 0) rotate(var(--cbt-rot-start, -15deg));
+    opacity: 0;
+  }
+  10% {
+    opacity: var(--cbt-item-opacity, 0.28);
+  }
+  50% {
+    transform: translate3d(var(--cbt-sway-x, 16px), 48vh, 0) rotate(0deg);
+    opacity: var(--cbt-item-opacity, 0.28);
+  }
+  90% {
+    opacity: var(--cbt-item-opacity, 0.28);
+  }
+  100% {
+    transform: translate3d(calc(var(--cbt-sway-x, 16px) * -0.45), 110vh, 0) rotate(var(--cbt-rot-end, 18deg));
+    opacity: 0;
+  }
+}
+
+.cbt-falling-item {
+  position: absolute;
+  top: 0;
+  will-change: transform, opacity;
+  animation: cbt-study-fall var(--cbt-fall-duration, 22s) linear var(--cbt-fall-delay, 0s) infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cbt-falling-backdrop {
+    display: none;
+  }
+}
+
+/* Custom scrollbar in soft pink & sky tint */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(244, 114, 182, 0.42);
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(14, 165, 233, 0.58);
+}
+
+/* Mode Kontras Tinggi siswa: netralkan warna teks & stabilo inline agar keterbacaan tetap maksimal */
+.cbt-high-contrast [data-rich-text] span[style*="color"],
+.cbt-high-contrast [data-rich-text] span[style*="background-color"] {
+  color: inherit !important;
+  background-color: transparent !important;
+}
+
+/* Rotating Conic-Gradient Border (2px) khusus untuk 1 tombol menu Sidebar yang sedang aktif */
+@keyframes cbt-sidebar-border-spin {
+  from {
+    transform: translate(-50%, -50%) rotate(0deg);
+  }
+  to {
+    transform: translate(-50%, -50%) rotate(360deg);
+  }
+}
+
+.cbt-sidebar-active-item {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  background-color: rgba(99, 102, 241, 0.25);
+  color: #ffffff;
+  box-shadow: 0 8px 18px -6px rgba(236, 72, 153, 0.25);
+}
+
+.cbt-sidebar-active-item::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 260%;
+  aspect-ratio: 1 / 1;
+  background: conic-gradient(
+    from 0deg,
+    #6366f1 0%,
+    #38bdf8 25%,
+    #ffffff 40%,
+    #c084fc 60%,
+    #f472b6 80%,
+    #6366f1 100%
+  );
+  transform: translate(-50%, -50%) rotate(0deg);
+  animation: cbt-sidebar-border-spin 3s linear infinite;
+  will-change: transform;
+  z-index: -2;
+  pointer-events: none;
+}
+
+.cbt-sidebar-active-item::after {
+  content: '';
+  position: absolute;
+  inset: 2px;
+  border-radius: 10px;
+  background: linear-gradient(90deg, #EC4899 0%, #0EA5E9 100%);
+  z-index: -1;
+  pointer-events: none;
+}
+
+/* Opening Splash Screen animations (compositor-only transform & opacity) */
+@keyframes cbt-splash-fade-up {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 14px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes cbt-splash-logo-in {
+  from {
+    opacity: 0;
+    transform: scale(0.88);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes cbt-splash-gold-ring {
+  0% {
+    opacity: 0.72;
+    transform: scale(0.98);
+  }
+  50% {
+    opacity: 0.22;
+    transform: scale(1.13);
+  }
+  100% {
+    opacity: 0.72;
+    transform: scale(0.98);
+  }
+}
+
+@keyframes cbt-splash-gold-glow {
+  0%, 100% {
+    opacity: 0.78;
+    transform: scale(0.96);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.06);
+  }
+}
+
+@keyframes cbt-splash-progress {
+  0% {
+    transform: scaleX(0.06);
+  }
+  38% {
+    transform: scaleX(0.46);
+  }
+  74% {
+    transform: scaleX(0.84);
+  }
+  100% {
+    transform: scaleX(1);
+  }
+}
+
+.cbt-splash-logo-in {
+  animation: cbt-splash-logo-in 650ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.cbt-splash-fade-up {
+  animation: cbt-splash-fade-up 580ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.cbt-splash-gold-ring {
+  animation: cbt-splash-gold-ring 2.2s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+.cbt-splash-gold-glow {
+  animation: cbt-splash-gold-glow 2.4s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+.cbt-splash-progress-bar {
+  transform-origin: left center;
+  animation: cbt-splash-progress 2.8s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  will-change: transform;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cbt-splash-logo-in,
+  .cbt-splash-fade-up,
+  .cbt-splash-gold-ring,
+  .cbt-splash-gold-glow,
+  .cbt-splash-progress-bar {
+    animation: none !important;
+    transform: none !important;
+    opacity: 1 !important;
+  }
+}
+
+@media print {
+  @page {
+    size: 210mm 297mm;
+    margin: 12mm 14mm;
+  }
+
+  body {
+    background: #ffffff !important;
+    background-image: none !important;
+    color: #000000 !important;
+  }
+
+  aside,
+  nav,
+  .cbt-falling-backdrop {
+    display: none !important;
+  }
+
+  .cbt-a4-rules-sheet {
+    border: none !important;
+    box-shadow: none !important;
+    border-radius: 0 !important;
+    max-width: none !important;
+    width: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    background: #ffffff !important;
+    color: #000000 !important;
+  }
+}
+
+
+
