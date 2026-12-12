@@ -1,0 +1,1409 @@
+{
+  "classes": [
+    {
+      "id": "cls-x-ipa-1",
+      "name": "X IPA 1",
+      "grade": "Kelas X",
+      "homeroomTeacher": "Ust. Ahmad Syafii, M.Pd",
+      "academicYear": "2026/2027"
+    },
+    {
+      "id": "cls-x-ipa-2",
+      "name": "X IPA 2",
+      "grade": "Kelas X",
+      "homeroomTeacher": "Siti Aminah, S.Pd",
+      "academicYear": "2026/2027"
+    },
+    {
+      "id": "cls-xi-ips-1",
+      "name": "XI IPS 1",
+      "grade": "Kelas XI",
+      "homeroomTeacher": "Budi Santoso, M.Si",
+      "academicYear": "2026/2027"
+    },
+    {
+      "id": "cls-kelas-7",
+      "name": "Kelas 7",
+      "grade": "Kelas 7",
+      "homeroomTeacher": "Wali Kelas 7",
+      "academicYear": "2026/2027"
+    },
+    {
+      "id": "cls-kelas-8",
+      "name": "Kelas 8",
+      "grade": "Kelas 8",
+      "homeroomTeacher": "Wali Kelas 8",
+      "academicYear": "2026/2027"
+    },
+    {
+      "id": "cls-kelas-9",
+      "name": "Kelas 9",
+      "grade": "Kelas 9",
+      "homeroomTeacher": "Wali Kelas 9",
+      "academicYear": "2026/2027"
+    }
+  ],
+  "students": [
+    {
+      "id": "stu-k9-0288",
+      "nisn": "0288",
+      "name": "Aisha Tsania Chairuzzukhruf A.",
+      "classId": "cls-kelas-9",
+      "className": "Kelas 9",
+      "username": "aisha",
+      "password": "1234",
+      "status": "active"
+    },
+    {
+      "id": "stu-k9-0289",
+      "nisn": "0289",
+      "name": "Aisyah Zahra",
+      "classId": "cls-kelas-9",
+      "className": "Kelas 9",
+      "username": "aisyah2",
+      "password": "1234",
+      "status": "active"
+    },
+    {
+      "id": "stu-k9-0290",
+      "nisn": "0290",
+      "name": "Almira Sabrina",
+      "classId": "cls-kelas-9",
+      "className": "Kelas 9",
+      "username": "almira2",
+      "password": "1234",
+      "status": "active"
+    },
+    {
+      "id": "stu-k9-0291",
+      "nisn": "0291",
+      "name": "Anandhita Gita Novitasari",
+      "classId": "cls-kelas-9",
+      "className": "Kelas 9",
+      "username": "anandhita",
+      "password": "1234",
+      "status": "active"
+    },
+    {
+      "id": "stu-k9-0292",
+      "nisn": "0292",
+      "name": "Annora Azma Fakhira",
+      "classId": "cls-kelas-9",
+      "className": "Kelas 9",
+      "username": "annora",
+      "password": "1234",
+      "status": "active"
+    },
+    {
+      "id": "stu-k9-0293",
+      "nisn": "0293",
+      "name": "Aurelia Nadhir Maharani",
+      "classId": "cls-kelas-9",
+      "className": "Kelas 9",
+      "username": "aurelia",
+      "password": "1234",
+      "status": "active"
+    },
+    {
+      "id": "stu-k9-0294",
+      "nisn": "0294",
+      "name": "Ayra Kikania Aluna",
+      "classId": "cls-kelas-9",
+      "className": "Kelas 9",
+      "username": "ayra",
+      "password": "1234",
+      "status": "active"
+    },
+    {
+      "id": "stu-k9-0295",
+      "nisn": "0295",
+      "name": "Dewi Ayu Paraswati",
+      "classId": "cls-kelas-9",
+      "className": "Kelas 9",
+      "username": "dewi",
+      "password": "1234",
+      "status": "active"
+    },
+    {
+      "id": "stu-k9-0296",
+      "nisn": "0296",
+      "name": "Enjelyna Agisti Ramadhani",
+      "classId": "cls-kelas-9",
+      "className": "Kelas 9",
+      "username": "enjelyna",
+      "password": "1234",
+      "status": "active"
+    },
+    {
+      "id": "stu-k9-0297",
+      "nisn": "0297",
+      "name": "Farisa Avisania",
+      "classId": "cls-kelas-9",
+      "className": "Kelas 9",
+      "username": "farisa",
+      "password": "1234",
+      "status": "active"
+    },
+    {
+      "id": "stu-k9-0298",
+      "nisn": "0298",
+      "name": "Gusti Navara Jingga",
+      "classId": "cls-kelas-9",
+      "className": "Kelas 9",
+      "username": "gusti",
+      "password": "1234",
+      "status": "active"
+    },
+    {
+      "id": "stu-k9-0310",
+      "nisn": "0310",
+      "name": "Hyangreksa Heryuningtyas",
+      "classId": "cls-kelas-9",
+      "className": "Kelas 9",
+      "username": "hyangreksa",
+      "password": "1234",
+      "status": "active"
+    },
+    {
+      "id": "stu-k9-0299",
+      "nisn": "0299",
+      "name": "Janeeta Rheva Akbartha",
+      "classId": "cls-kelas-9",
+      "className": "Kelas 9",
+      "username": "janeeta",
+      "password": "1234",
+      "status": "active"
+    },
+    {
+      "id": "stu-k9-0300",
+      "nisn": "0300",
+      "name": "Maharani Khanza Alcallysta",
+      "classId": "cls-kelas-9",
+      "className": "Kelas 9",
+      "username": "maharani",
+      "password": "1234",
+      "status": "active"
+    },
+    {
+      "id": "stu-k9-0301",
+      "nisn": "0301",
+      "name": "Naza Mirrah Madaniyah",
+      "classId": "cls-kelas-9",
+      "className": "Kelas 9",
+      "username": "naza",
+      "password": "1234",
+      "status": "active"
+    },
+    {
+      "id": "stu-k9-0302",
+      "nisn": "0302",
+      "name": "Qonita Nurrahma",
+      "classId": "cls-kelas-9",
+      "className": "Kelas 9",
+      "username": "qonita2",
+      "password": "1234",
+      "status": "active"
+    },
+    {
+      "id": "stu-k9-0303",
+      "nisn": "0303",
+      "name": "R.A Olivia Adelia Sakina",
+      "classId": "cls-kelas-9",
+      "className": "Kelas 9",
+      "username": "ra",
+      "password": "1234",
+      "status": "active"
+    },
+    {
+      "id": "stu-k9-0309",
+      "nisn": "0309",
+      "name": "Raihana Yasmin Aulia",
+      "classId": "cls-kelas-9",
+      "className": "Kelas 9",
+      "username": "raihana",
+      "password": "1234",
+      "status": "active"
+    },
+    {
+      "id": "stu-k9-0304",
+      "nisn": "0304",
+      "name": "Rekha Callysta Sasongko",
+      "classId": "cls-kelas-9",
+      "className": "Kelas 9",
+      "username": "rekha",
+      "password": "1234",
+      "status": "active"
+    },
+    {
+      "id": "stu-k9-0305",
+      "nisn": "0305",
+      "name": "Saniyahtuz Zahrah Islamiyah Hamas",
+      "classId": "cls-kelas-9",
+      "className": "Kelas 9",
+      "username": "saniyahtuz",
+      "password": "1234",
+      "status": "active"
+    },
+    {
+      "id": "stu-k9-0306",
+      "nisn": "0306",
+      "name": "Syaqiela Apma Septriannisa'",
+      "classId": "cls-kelas-9",
+      "className": "Kelas 9",
+      "username": "syaqiela",
+      "password": "1234",
+      "status": "active"
+    },
+    {
+      "id": "stu-k9-0307",
+      "nisn": "0307",
+      "name": "Tabina Hanania",
+      "classId": "cls-kelas-9",
+      "className": "Kelas 9",
+      "username": "tabina",
+      "password": "1234",
+      "status": "active"
+    },
+    {
+      "id": "stu-k9-0308",
+      "nisn": "0308",
+      "name": "Tahnina",
+      "classId": "cls-kelas-9",
+      "className": "Kelas 9",
+      "username": "tahnina",
+      "password": "1234",
+      "status": "active"
+    },
+    {
+      "id": "stu-k8-0311",
+      "nisn": "0311",
+      "name": "Adibah Azzahra",
+      "classId": "cls-kelas-8",
+      "className": "Kelas 8",
+      "username": "adibah",
+      "password": "1234",
+      "status": "active"
+    },
+    {
+      "id": "stu-k8-0313",
+      "nisn": "0313",
+      "name": "Afnan Faizah Roikhanatus Sholihah",
+      "classId": "cls-kelas-8",
+      "className": "Kelas 8",
+      "username": "afnan",
+      "password": "1234",
+      "status": "active"
+    },
+    {
+      "id": "stu-k8-0314",
+      "nisn": "0314",
+      "name": "Aisyah Khansa Hasanah",
+      "classId": "cls-kelas-8",
+      "className": "Kelas 8",
+      "username": "aisyah",
+      "password": "1234",
+      "status": "active"
+    },
+    {
+      "id": "stu-k8-0315",
+      "nisn": "0315",
+      "name": "Ajeng Shofiyah Az Zahra",
+      "classId": "cls-kelas-8",
+      "className": "Kelas 8",
+      "username": "ajeng",
+      "password": "1234",
+      "status": "active"
+    },
+    {
+      "id": "stu-k8-0316",
+      "nisn": "0316",
+      "name": "Almira Tsuroya Cita Kusuma",
+      "classId": "cls-kelas-8",
+      "className": "Kelas 8",
+      "username": "almira",
+      "password": "1234",
+      "status": "active"
+    },
+    {
+      "id": "stu-k8-0317",
+      "nisn": "0317",
+      "name": "Anaya Naeswari Pamungkas",
+      "classId": "cls-kelas-8",
+      "className": "Kelas 8",
+      "username": "anaya",
+      "password": "1234",
+      "status": "active"
+    },
+    {
+      "id": "stu-k8-0318",
+      "nisn": "0318",
+      "name": "Aqilla Khairiyah Lubis",
+      "classId": "cls-kelas-8",
+      "className": "Kelas 8",
+      "username": "aqilla",
+      "password": "1234",
+      "status": "active"
+    },
+    {
+      "id": "stu-k8-0319",
+      "nisn": "0319",
+      "name": "Asiyah",
+      "classId": "cls-kelas-8",
+      "className": "Kelas 8",
+      "username": "asiyah",
+      "password": "1234",
+      "status": "active"
+    },
+    {
+      "id": "stu-k8-0320",
+      "nisn": "0320",
+      "name": "Dzakiyyah Shakila Asma",
+      "classId": "cls-kelas-8",
+      "className": "Kelas 8",
+      "username": "dzakiyyah",
+      "password": "1234",
+      "status": "active"
+    },
+    {
+      "id": "stu-k8-0321",
+      "nisn": "0321",
+      "name": "Ezzah Bintang Amalia Taufik",
+      "classId": "cls-kelas-8",
+      "className": "Kelas 8",
+      "username": "ezzah",
+      "password": "1234",
+      "status": "active"
+    },
+    {
+      "id": "stu-k8-0322",
+      "nisn": "0322",
+      "name": "Faiza Alya Zayanna",
+      "classId": "cls-kelas-8",
+      "className": "Kelas 8",
+      "username": "faiza",
+      "password": "1234",
+      "status": "active"
+    },
+    {
+      "id": "stu-k8-0323",
+      "nisn": "0323",
+      "name": "Iftinah Shabiyyah Alzena",
+      "classId": "cls-kelas-8",
+      "className": "Kelas 8",
+      "username": "iftinah",
+      "password": "1234",
+      "status": "active"
+    },
+    {
+      "id": "stu-k8-0324",
+      "nisn": "0324",
+      "name": "Khansa Malika Sakina",
+      "classId": "cls-kelas-8",
+      "className": "Kelas 8",
+      "username": "khansa2",
+      "password": "1234",
+      "status": "active"
+    },
+    {
+      "id": "stu-k8-0325",
+      "nisn": "0325",
+      "name": "Kirana Areta Mashitah",
+      "classId": "cls-kelas-8",
+      "className": "Kelas 8",
+      "username": "kirana",
+      "password": "1234",
+      "status": "active"
+    },
+    {
+      "id": "stu-k8-0326",
+      "nisn": "0326",
+      "name": "Layyinatus Syifa",
+      "classId": "cls-kelas-8",
+      "className": "Kelas 8",
+      "username": "layyinatus",
+      "password": "1234",
+      "status": "active"
+    },
+    {
+      "id": "stu-k8-0327",
+      "nisn": "0327",
+      "name": "Naylah An'umillah",
+      "classId": "cls-kelas-8",
+      "className": "Kelas 8",
+      "username": "naylah",
+      "password": "1234",
+      "status": "active"
+    },
+    {
+      "id": "stu-k8-0328",
+      "nisn": "0328",
+      "name": "Nayra Ahya Fitri Ramadhani",
+      "classId": "cls-kelas-8",
+      "className": "Kelas 8",
+      "username": "nayra",
+      "password": "1234",
+      "status": "active"
+    },
+    {
+      "id": "stu-k8-0329",
+      "nisn": "0329",
+      "name": "Sarah Mustika Arum",
+      "classId": "cls-kelas-8",
+      "className": "Kelas 8",
+      "username": "sarah",
+      "password": "1234",
+      "status": "active"
+    },
+    {
+      "id": "stu-k8-0330",
+      "nisn": "0330",
+      "name": "Sauqi Filia Wikoko",
+      "classId": "cls-kelas-8",
+      "className": "Kelas 8",
+      "username": "sauqi",
+      "password": "1234",
+      "status": "active"
+    },
+    {
+      "id": "stu-k8-0331",
+      "nisn": "0331",
+      "name": "Syalia Maliyana Muttaqin",
+      "classId": "cls-kelas-8",
+      "className": "Kelas 8",
+      "username": "syalia",
+      "password": "1234",
+      "status": "active"
+    },
+    {
+      "id": "stu-k8-0332",
+      "nisn": "0332",
+      "name": "Vienca Alifiandrie Maritza",
+      "classId": "cls-kelas-8",
+      "className": "Kelas 8",
+      "username": "vienca",
+      "password": "1234",
+      "status": "active"
+    },
+    {
+      "id": "stu-k8-0333",
+      "nisn": "0333",
+      "name": "Zaenab Ramadani",
+      "classId": "cls-kelas-8",
+      "className": "Kelas 8",
+      "username": "zaenab",
+      "password": "1234",
+      "status": "active"
+    },
+    {
+      "id": "stu-k7-0334",
+      "nisn": "0334",
+      "name": "Afiqa Ananda Khairina",
+      "classId": "cls-kelas-7",
+      "className": "Kelas 7",
+      "username": "afiqa",
+      "password": "1234",
+      "status": "active"
+    },
+    {
+      "id": "stu-k7-0335",
+      "nisn": "0335",
+      "name": "Afiqa Avariella Anggari",
+      "classId": "cls-kelas-7",
+      "className": "Kelas 7",
+      "username": "afiqa2",
+      "password": "1234",
+      "status": "active"
+    },
+    {
+      "id": "stu-k7-0336",
+      "nisn": "0336",
+      "name": "Azka Safiya Kusuma",
+      "classId": "cls-kelas-7",
+      "className": "Kelas 7",
+      "username": "azka",
+      "password": "1234",
+      "status": "active"
+    },
+    {
+      "id": "stu-k7-0337",
+      "nisn": "0337",
+      "name": "Faezia Maritza Elvaretta Karisma",
+      "classId": "cls-kelas-7",
+      "className": "Kelas 7",
+      "username": "faezia",
+      "password": "1234",
+      "status": "active"
+    },
+    {
+      "id": "stu-k7-0338",
+      "nisn": "0338",
+      "name": "Ghibtia Tara Azahra Rusli",
+      "classId": "cls-kelas-7",
+      "className": "Kelas 7",
+      "username": "ghibtia",
+      "password": "1234",
+      "status": "active"
+    },
+    {
+      "id": "stu-k7-0339",
+      "nisn": "0339",
+      "name": "Ghaziya Alya Hafiza",
+      "classId": "cls-kelas-7",
+      "className": "Kelas 7",
+      "username": "ghaziya",
+      "password": "1234",
+      "status": "active"
+    },
+    {
+      "id": "stu-k7-0340",
+      "nisn": "0340",
+      "name": "Haya Zhafeera Zahy",
+      "classId": "cls-kelas-7",
+      "className": "Kelas 7",
+      "username": "haya",
+      "password": "1234",
+      "status": "active"
+    },
+    {
+      "id": "stu-k7-0341",
+      "nisn": "0341",
+      "name": "Kayla Khanza Saputri",
+      "classId": "cls-kelas-7",
+      "className": "Kelas 7",
+      "username": "kayla",
+      "password": "1234",
+      "status": "active"
+    },
+    {
+      "id": "stu-k7-0342",
+      "nisn": "0342",
+      "name": "Khansa Almira Aftani",
+      "classId": "cls-kelas-7",
+      "className": "Kelas 7",
+      "username": "khansa",
+      "password": "1234",
+      "status": "active"
+    },
+    {
+      "id": "stu-k7-0343",
+      "nisn": "0343",
+      "name": "Khayla Nabil Syandana",
+      "classId": "cls-kelas-7",
+      "className": "Kelas 7",
+      "username": "khayla",
+      "password": "1234",
+      "status": "active"
+    },
+    {
+      "id": "stu-k7-0344",
+      "nisn": "0344",
+      "name": "Nida Ilma Hamidah",
+      "classId": "cls-kelas-7",
+      "className": "Kelas 7",
+      "username": "nida",
+      "password": "1234",
+      "status": "active"
+    },
+    {
+      "id": "stu-k7-0345",
+      "nisn": "0345",
+      "name": "Qonita Qotrunnada Salsabila Ramadhani",
+      "classId": "cls-kelas-7",
+      "className": "Kelas 7",
+      "username": "qonita",
+      "password": "1234",
+      "status": "active"
+    },
+    {
+      "id": "stu-k7-0346",
+      "nisn": "0346",
+      "name": "Quinnafisa Ayla Zhafira",
+      "classId": "cls-kelas-7",
+      "className": "Kelas 7",
+      "username": "quinnafisa",
+      "password": "1234",
+      "status": "active"
+    },
+    {
+      "id": "stu-k7-0347",
+      "nisn": "0347",
+      "name": "Raisyah Alifah Attaya",
+      "classId": "cls-kelas-7",
+      "className": "Kelas 7",
+      "username": "raisyah",
+      "password": "1234",
+      "status": "active"
+    },
+    {
+      "id": "stu-k7-0348",
+      "nisn": "0348",
+      "name": "Rizqina Khalila Rahman",
+      "classId": "cls-kelas-7",
+      "className": "Kelas 7",
+      "username": "rizqina",
+      "password": "1234",
+      "status": "active"
+    },
+    {
+      "id": "stu-k7-0349",
+      "nisn": "0349",
+      "name": "Zerrin Azkadina Andriono",
+      "classId": "cls-kelas-7",
+      "className": "Kelas 7",
+      "username": "zerrin",
+      "password": "1234",
+      "status": "active"
+    },
+    {
+      "id": "stu-1",
+      "nisn": "008641001",
+      "name": "Ahmad Fauzan",
+      "classId": "cls-x-ipa-1",
+      "className": "X IPA 1",
+      "username": "ahmad",
+      "password": "1234",
+      "status": "active"
+    },
+    {
+      "id": "stu-2",
+      "nisn": "008641002",
+      "name": "Siti Nurhaliza",
+      "classId": "cls-x-ipa-2",
+      "className": "X IPA 2",
+      "username": "siti",
+      "password": "1234",
+      "status": "active"
+    },
+    {
+      "id": "stu-3",
+      "nisn": "008641003",
+      "name": "Muhammad Rizky",
+      "classId": "cls-xi-ips-1",
+      "className": "XI IPS 1",
+      "username": "muhammad",
+      "password": "1234",
+      "status": "active"
+    },
+    {
+      "id": "stu-4",
+      "nisn": "008641004",
+      "name": "Aisyah Rahma",
+      "classId": "cls-x-ipa-1",
+      "className": "X IPA 1",
+      "username": "aisyah3",
+      "password": "1234",
+      "status": "active"
+    },
+    {
+      "id": "stu-5",
+      "nisn": "008641005",
+      "name": "Bima Pratama",
+      "classId": "cls-x-ipa-2",
+      "className": "X IPA 2",
+      "username": "bima",
+      "password": "1234",
+      "status": "active"
+    },
+    {
+      "id": "stu-6",
+      "nisn": "008641006",
+      "name": "Dewi Kartika",
+      "classId": "cls-xi-ips-1",
+      "className": "XI IPS 1",
+      "username": "dewi2",
+      "password": "1234",
+      "status": "active"
+    },
+    {
+      "id": "stu-7",
+      "nisn": "008641007",
+      "name": "Fajar Maulana",
+      "classId": "cls-x-ipa-1",
+      "className": "X IPA 1",
+      "username": "fajar",
+      "password": "1234",
+      "status": "active"
+    },
+    {
+      "id": "stu-8",
+      "nisn": "008641008",
+      "name": "Hana Azzahra",
+      "classId": "cls-x-ipa-2",
+      "className": "X IPA 2",
+      "username": "hana",
+      "password": "1234",
+      "status": "active"
+    },
+    {
+      "id": "stu-9",
+      "nisn": "008641009",
+      "name": "Ilham Saputra",
+      "classId": "cls-xi-ips-1",
+      "className": "XI IPS 1",
+      "username": "ilham",
+      "password": "1234",
+      "status": "active"
+    },
+    {
+      "id": "stu-10",
+      "nisn": "008641010",
+      "name": "Jihan Kusuma",
+      "classId": "cls-x-ipa-1",
+      "className": "X IPA 1",
+      "username": "jihan",
+      "password": "1234",
+      "status": "active"
+    },
+    {
+      "id": "stu-11",
+      "nisn": "008641011",
+      "name": "Khalid Ramadhan",
+      "classId": "cls-x-ipa-2",
+      "className": "X IPA 2",
+      "username": "khalid",
+      "password": "1234",
+      "status": "active"
+    },
+    {
+      "id": "stu-12",
+      "nisn": "008641012",
+      "name": "Laila Fitriani",
+      "classId": "cls-xi-ips-1",
+      "className": "XI IPS 1",
+      "username": "laila",
+      "password": "1234",
+      "status": "active"
+    },
+    {
+      "id": "stu-13",
+      "nisn": "008641013",
+      "name": "Miftahul Huda",
+      "classId": "cls-x-ipa-1",
+      "className": "X IPA 1",
+      "username": "miftahul",
+      "password": "1234",
+      "status": "active"
+    },
+    {
+      "id": "stu-14",
+      "nisn": "008641014",
+      "name": "Nadia Putri",
+      "classId": "cls-x-ipa-2",
+      "className": "X IPA 2",
+      "username": "nadia",
+      "password": "1234",
+      "status": "active"
+    },
+    {
+      "id": "stu-15",
+      "nisn": "008641015",
+      "name": "Omar Faruq",
+      "classId": "cls-xi-ips-1",
+      "className": "XI IPS 1",
+      "username": "omar",
+      "password": "1234",
+      "status": "active"
+    },
+    {
+      "id": "stu-16",
+      "nisn": "008641016",
+      "name": "Putri Wulandari",
+      "classId": "cls-x-ipa-1",
+      "className": "X IPA 1",
+      "username": "putri",
+      "password": "1234",
+      "status": "active"
+    },
+    {
+      "id": "stu-17",
+      "nisn": "008641017",
+      "name": "Qori Hidayat",
+      "classId": "cls-x-ipa-2",
+      "className": "X IPA 2",
+      "username": "qori",
+      "password": "1234",
+      "status": "active"
+    },
+    {
+      "id": "stu-18",
+      "nisn": "008641018",
+      "name": "Rina Melati",
+      "classId": "cls-xi-ips-1",
+      "className": "XI IPS 1",
+      "username": "rina",
+      "password": "1234",
+      "status": "active"
+    },
+    {
+      "id": "stu-19",
+      "nisn": "008641019",
+      "name": "Salman Alfarisi",
+      "classId": "cls-x-ipa-1",
+      "className": "X IPA 1",
+      "username": "salman",
+      "password": "1234",
+      "status": "active"
+    },
+    {
+      "id": "stu-20",
+      "nisn": "008641020",
+      "name": "Tari Puspita",
+      "classId": "cls-x-ipa-2",
+      "className": "X IPA 2",
+      "username": "tari",
+      "password": "1234",
+      "status": "active"
+    },
+    {
+      "id": "stu-21",
+      "nisn": "008641021",
+      "name": "Umar Hakim",
+      "classId": "cls-xi-ips-1",
+      "className": "XI IPS 1",
+      "username": "umar",
+      "password": "1234",
+      "status": "active"
+    },
+    {
+      "id": "stu-22",
+      "nisn": "008641022",
+      "name": "Vina Amelia",
+      "classId": "cls-x-ipa-1",
+      "className": "X IPA 1",
+      "username": "vina",
+      "password": "1234",
+      "status": "active"
+    },
+    {
+      "id": "stu-23",
+      "nisn": "008641023",
+      "name": "Wahyu Nugroho",
+      "classId": "cls-x-ipa-2",
+      "className": "X IPA 2",
+      "username": "wahyu",
+      "password": "1234",
+      "status": "active"
+    },
+    {
+      "id": "stu-24",
+      "nisn": "008641024",
+      "name": "Xena Maharani",
+      "classId": "cls-xi-ips-1",
+      "className": "XI IPS 1",
+      "username": "xena",
+      "password": "1234",
+      "status": "active"
+    },
+    {
+      "id": "stu-25",
+      "nisn": "008641025",
+      "name": "Yusuf Mansur",
+      "classId": "cls-x-ipa-1",
+      "className": "X IPA 1",
+      "username": "yusuf",
+      "password": "1234",
+      "status": "active"
+    },
+    {
+      "id": "stu-26",
+      "nisn": "008641026",
+      "name": "Zahra Salsabila",
+      "classId": "cls-x-ipa-2",
+      "className": "X IPA 2",
+      "username": "zahra",
+      "password": "1234",
+      "status": "active"
+    },
+    {
+      "id": "stu-27",
+      "nisn": "008641027",
+      "name": "Arif Budiman",
+      "classId": "cls-xi-ips-1",
+      "className": "XI IPS 1",
+      "username": "arif",
+      "password": "1234",
+      "status": "active"
+    },
+    {
+      "id": "stu-28",
+      "nisn": "008641028",
+      "name": "Belinda Cahya",
+      "classId": "cls-x-ipa-1",
+      "className": "X IPA 1",
+      "username": "belinda",
+      "password": "1234",
+      "status": "active"
+    },
+    {
+      "id": "stu-29",
+      "nisn": "008641029",
+      "name": "Candra Wijaya",
+      "classId": "cls-x-ipa-2",
+      "className": "X IPA 2",
+      "username": "candra",
+      "password": "1234",
+      "status": "active"
+    },
+    {
+      "id": "stu-30",
+      "nisn": "008641030",
+      "name": "Dina Permata",
+      "classId": "cls-xi-ips-1",
+      "className": "XI IPS 1",
+      "username": "dina",
+      "password": "1234",
+      "status": "active"
+    }
+  ],
+  "questions": [
+    {
+      "id": "q-pai-1",
+      "subject": "Pendidikan Agama Islam",
+      "topic": "Kosakata Bahasa Arab",
+      "difficulty": "mudah",
+      "type": "multiple_choice",
+      "prompt": "Bahasa Arab dari \"guru\" adalah ...",
+      "options": [
+        "تاجر",
+        "طبيب",
+        "مدرس",
+        "طالب"
+      ],
+      "correctAnswer": 2,
+      "weight": 10,
+      "explanation": "مدرس (mudarris) artinya guru. تاجر artinya pedagang, طبيب artinya dokter, dan طالب artinya murid.",
+      "createdAt": "2026-11-19T01:14:55.151Z"
+    },
+    {
+      "id": "q-pai-2",
+      "subject": "Pendidikan Agama Islam",
+      "topic": "Kosakata Bahasa Arab",
+      "difficulty": "mudah",
+      "type": "multiple_choice",
+      "prompt": "Kata \"طالب\" memiliki arti dalam bahasa Indonesia yaitu ...",
+      "options": [
+        "Kepala Sekolah",
+        "Siswa / Pelajar",
+        "Pegawai",
+        "Petani"
+      ],
+      "correctAnswer": 1,
+      "weight": 10,
+      "explanation": "طالب (thalib) berarti siswa atau penuntut ilmu.",
+      "createdAt": "2026-11-19T01:14:55.151Z"
+    },
+    {
+      "id": "q-pai-3",
+      "subject": "Pendidikan Agama Islam",
+      "topic": "Tajwid & Al-Quran",
+      "difficulty": "sedang",
+      "type": "multiple_choice",
+      "prompt": "Hukum bacaan apabila nun sukun ($نْ$) bertemu dengan huruf ba ($ب$) adalah ...",
+      "options": [
+        "Izhar Halqi",
+        "Idgham Bighunnah",
+        "Iqlab",
+        "Ikhfa Haqiqi"
+      ],
+      "correctAnswer": 2,
+      "weight": 10,
+      "explanation": "Iqlab terjadi apabila nun sukun atau tanwin bertemu dengan huruf ba (ب).",
+      "createdAt": "2026-11-19T01:14:55.151Z"
+    },
+    {
+      "id": "q-pai-4",
+      "subject": "Pendidikan Agama Islam",
+      "topic": "Akidah Akhlak",
+      "difficulty": "mudah",
+      "type": "multiple_choice",
+      "prompt": "Sifat wajib bagi Rasul yang berarti \"dapat dipercaya\" adalah ...",
+      "options": [
+        "Siddiq",
+        "Amanah",
+        "Tabligh",
+        "Fathanah"
+      ],
+      "correctAnswer": 1,
+      "weight": 10,
+      "explanation": "Amanah berarti dapat dipercaya dalam menyampaikan wahyu maupun memimpin umat.",
+      "createdAt": "2026-11-19T01:14:55.151Z"
+    },
+    {
+      "id": "q-pai-5",
+      "subject": "Pendidikan Agama Islam",
+      "topic": "Fiqih Ibadah",
+      "difficulty": "mudah",
+      "type": "multiple_choice",
+      "prompt": "Berapakah jumlah rakaat shalat fardhu dalam sehari semalam?",
+      "options": [
+        "15 rakaat",
+        "17 rakaat",
+        "19 rakaat",
+        "21 rakaat"
+      ],
+      "correctAnswer": 1,
+      "weight": 10,
+      "explanation": "Subuh (2) + Dzuhur (4) + Ashar (4) + Maghrib (3) + Isya (4) = 17 rakaat.",
+      "createdAt": "2026-11-19T01:14:55.151Z"
+    },
+    {
+      "id": "q-pai-6",
+      "subject": "Pendidikan Agama Islam",
+      "topic": "Kosakata Bahasa Arab",
+      "difficulty": "mudah",
+      "type": "multiple_choice",
+      "prompt": "Arti dari kalimat \"المَدْرَسَةُ نَظِيْفَةٌ\" adalah ...",
+      "options": [
+        "Rumah itu besar",
+        "Sekolah itu bersih",
+        "Masjid itu indah",
+        "Kelas itu luas"
+      ],
+      "correctAnswer": 1,
+      "weight": 10,
+      "explanation": "المدرسة (sekolah) + نظيفة (bersih).",
+      "createdAt": "2026-11-19T01:14:55.151Z"
+    },
+    {
+      "id": "q-pai-7",
+      "subject": "Pendidikan Agama Islam",
+      "topic": "Sejarah Kebudayaan Islam",
+      "difficulty": "sedang",
+      "type": "multiple_choice",
+      "prompt": "Khalifah pertama setelah wafatnya Nabi Muhammad SAW adalah ...",
+      "options": [
+        "Umar bin Khattab",
+        "Utsman bin Affan",
+        "Abu Bakar Ash-Shiddiq",
+        "Ali bin Abi Thalib"
+      ],
+      "correctAnswer": 2,
+      "weight": 10,
+      "explanation": "Abu Bakar Ash-Shiddiq menjadi khalifah pertama dari Khulafaur Rasyidin.",
+      "createdAt": "2026-11-19T01:14:55.151Z"
+    },
+    {
+      "id": "q-pai-8",
+      "subject": "Pendidikan Agama Islam",
+      "topic": "Fiqih Zakat",
+      "difficulty": "sedang",
+      "type": "multiple_choice",
+      "prompt": "Zakat yang wajib dikeluarkan setiap jiwa pada bulan Ramadhan menjelang Idul Fitri disebut ...",
+      "options": [
+        "Zakat Mal",
+        "Zakat Fitrah",
+        "Infaq",
+        "Sedekah Jariyah"
+      ],
+      "correctAnswer": 1,
+      "weight": 10,
+      "explanation": "Zakat fitrah diwajibkan bagi setiap muslim yang mampu menjelang shalat Idul Fitri.",
+      "createdAt": "2026-11-19T01:14:55.151Z"
+    },
+    {
+      "id": "q-pai-9",
+      "subject": "Pendidikan Agama Islam",
+      "topic": "Al-Quran & Hadis",
+      "difficulty": "sedang",
+      "type": "true_false",
+      "prompt": "Tentukan Benar atau Salah untuk setiap pernyataan berikut mengenai Surah Al-Fatihah dan ibadah shalat:",
+      "options": [
+        "Surah Al-Fatihah terdiri atas 7 ayat dan disebut juga Ummul Kitab.",
+        "Surah Al-Fatihah diturunkan di kota Madinah secara keseluruhan.",
+        "Membaca Surah Al-Fatihah termasuk salah satu rukun shalat."
+      ],
+      "correctAnswer": [
+        0,
+        1,
+        0
+      ],
+      "weight": 10,
+      "explanation": "Surah Al-Fatihah terdiri atas 7 ayat (Ummul Kitab), tergolong surah Makkiyah (bukan Madaniyah), dan wajib dibaca pada setiap rakaat shalat.",
+      "createdAt": "2026-11-19T01:14:55.151Z"
+    },
+    {
+      "id": "q-pai-10",
+      "subject": "Pendidikan Agama Islam",
+      "topic": "Kosakata Bahasa Arab",
+      "difficulty": "sedang",
+      "type": "multiple_choice",
+      "prompt": "Bahasa Arab dari \"perpustakaan\" adalah ...",
+      "options": [
+        "مَكْتَبَةٌ",
+        "مَسْجِدٌ",
+        "فَصْلٌ",
+        "مَلْعَبٌ"
+      ],
+      "correctAnswer": 0,
+      "weight": 10,
+      "explanation": "مكتبة (maktabah) artinya perpustakaan.",
+      "createdAt": "2026-11-19T01:14:55.151Z"
+    },
+    {
+      "id": "q-mat-1",
+      "subject": "Matematika Wajib",
+      "topic": "Aljabar & Persamaan Kuadrat",
+      "difficulty": "sedang",
+      "type": "multiple_choice",
+      "prompt": "Nilai dari $\\int_0^2 (3x^2 + 2x)\\,dx$ adalah ...",
+      "options": [
+        "$10$",
+        "$12$",
+        "$14$",
+        "$16$"
+      ],
+      "correctAnswer": 1,
+      "weight": 25,
+      "explanation": "$[x^3 + x^2]_0^2 = (8 + 4) - 0 = 12$.",
+      "createdAt": "2026-11-19T01:14:55.151Z"
+    },
+    {
+      "id": "q-mat-2",
+      "subject": "Matematika Wajib",
+      "topic": "Trigonometri",
+      "difficulty": "mudah",
+      "type": "multiple_choice",
+      "prompt": "Nilai dari $\\sin 30^\\circ + \\cos 60^\\circ$ adalah ...",
+      "options": [
+        "$0$",
+        "$\\frac{1}{2}$",
+        "$1$",
+        "$\\sqrt{3}$"
+      ],
+      "correctAnswer": 2,
+      "weight": 25,
+      "explanation": "$\\sin 30^\\circ = \\frac{1}{2}$ dan $\\cos 60^\\circ = \\frac{1}{2}$, sehingga jumlahnya $1$.",
+      "createdAt": "2026-11-19T01:14:55.151Z"
+    },
+    {
+      "id": "q-mat-3",
+      "subject": "Matematika Wajib",
+      "topic": "Limit Fungsi",
+      "difficulty": "sedang",
+      "type": "multiple_choice",
+      "prompt": "Hitunglah nilai dari $\\lim_{x \\to 3} \\frac{x^2 - 9}{x - 3}$ :",
+      "options": [
+        "$3$",
+        "$6$",
+        "$9$",
+        "$0$"
+      ],
+      "correctAnswer": 1,
+      "weight": 25,
+      "explanation": "Faktorkan pembilang menjadi $(x-3)(x+3)$, lalu substitusi $x = 3$ menghasilkan $6$.",
+      "createdAt": "2026-11-19T01:14:55.151Z"
+    },
+    {
+      "id": "q-mat-4",
+      "subject": "Matematika Wajib",
+      "topic": "Logaritma",
+      "difficulty": "sulit",
+      "type": "multiple_choice",
+      "prompt": "Jika ${}^2\\log 8 + {}^3\\log 27 = n$, maka nilai $n$ adalah ...",
+      "options": [
+        "$5$",
+        "$6$",
+        "$7$",
+        "$8$"
+      ],
+      "correctAnswer": 1,
+      "weight": 25,
+      "explanation": "${}^2\\log 2^3 + {}^3\\log 3^3 = 3 + 3 = 6$.",
+      "createdAt": "2026-11-19T01:14:55.151Z"
+    },
+    {
+      "id": "q-eng-1",
+      "subject": "Bahasa Inggris",
+      "topic": "Grammar & Tenses",
+      "difficulty": "mudah",
+      "type": "multiple_choice",
+      "prompt": "By the time we arrived at the station, the train ___ already left.",
+      "options": [
+        "has",
+        "had",
+        "have",
+        "was"
+      ],
+      "correctAnswer": 1,
+      "weight": 30,
+      "explanation": "Past perfect tense (\"had + V3\") digunakan untuk kejadian yang selesai sebelum kejadian lampau lainnya.",
+      "createdAt": "2026-11-19T01:14:55.151Z"
+    },
+    {
+      "id": "q-eng-2",
+      "subject": "Bahasa Inggris",
+      "topic": "Vocabulary",
+      "difficulty": "mudah",
+      "type": "multiple_choice",
+      "prompt": "Choose the closest synonym of the word \"resilient\".",
+      "options": [
+        "Fragile",
+        "Adaptable",
+        "Indifferent",
+        "Hesitant"
+      ],
+      "correctAnswer": 1,
+      "weight": 30,
+      "explanation": "\"Resilient\" berarti tangguh dan cepat pulih/beradaptasi (\"adaptable\").",
+      "createdAt": "2026-11-19T01:14:55.151Z"
+    },
+    {
+      "id": "q-eng-3",
+      "subject": "Bahasa Inggris",
+      "topic": "Reading Comprehension",
+      "difficulty": "sedang",
+      "type": "essay",
+      "prompt": "Write a short paragraph (2-3 sentences) explaining why digital literacy is important for modern students.",
+      "options": [],
+      "correctAnswer": "Digital literacy helps students evaluate online sources, collaborate safely, and prepare for future careers.",
+      "weight": 40,
+      "explanation": "Dinilai berdasarkan kelengkapan ide pokok, tata bahasa, dan kosakata.",
+      "createdAt": "2026-11-19T01:14:55.151Z"
+    }
+  ],
+  "exams": [],
+  "results": [],
+  "announcements": [],
+  "settings": {
+    "schoolName": "SMP 'Aisyiyah Boarding School Malang",
+    "appName": "Syahill CBT",
+    "schoolLogoUrl": "https://res.cloudinary.com/h4bmtwx2/image/upload/v1795134316/Logo_AISYIYAH_BOARDING_SCHOOL_SMP_1.png",
+    "academicYear": "2026/2027",
+    "semester": "Ganjil",
+    "defaultKkm": 75,
+    "adminName": "Nuh Hasibuan",
+    "adminNip": "",
+    "adminRoleLabel": "Administrator",
+    "adminAvatarUrl": "",
+    "adminUsername": "admin",
+    "adminPassword": "admin123",
+    "cloudSyncEnabled": true,
+    "cloudWorkspaceId": "SYAHILL-ABS-MLG",
+    "lastSyncedAt": "2026-11-20T00:50:46.093Z",
+    "defaultEntryPin": "1234",
+    "defaultProctorPin": "1212",
+    "defaultExitApkPin": "1111"
+  },
+  "teachers": [
+    {
+      "id": "10000000-0000-4000-8000-000000000100",
+      "nip": "",
+      "name": "Sahil Muhammad Anshori, S.Pd., Gr.",
+      "email": "sahil@guru.absm.sch.id",
+      "username": "sahil",
+      "password": "guru123",
+      "subject": "Super Admin",
+      "classNames": [],
+      "status": "active",
+      "createdAt": "2026-11-20T00:48:17.583Z"
+    },
+    {
+      "id": "10000000-0000-4000-8000-000000000109",
+      "nip": "",
+      "name": "Anisa Delia S",
+      "email": "anisa.delia@guru.absm.sch.id",
+      "username": "anisa.delia",
+      "password": "guru123",
+      "subject": "Musyriifah / Pembimbing",
+      "classNames": [],
+      "status": "active",
+      "createdAt": "2026-11-20T00:48:17.583Z"
+    },
+    {
+      "id": "10000000-0000-4000-8000-000000000107",
+      "nip": "",
+      "name": "Anisa Maulinda, S.Pd",
+      "email": "anisa.maulinda@guru.absm.sch.id",
+      "username": "anisa.maulinda",
+      "password": "guru123",
+      "subject": "Guru Pembimbing",
+      "classNames": [],
+      "status": "active",
+      "createdAt": "2026-11-20T00:48:17.583Z"
+    },
+    {
+      "id": "10000000-0000-4000-8000-000000000105",
+      "nip": "",
+      "name": "Dian Ayu Christyarin, S.Pd",
+      "email": "dian.ayu@guru.absm.sch.id",
+      "username": "dian.ayu",
+      "password": "guru123",
+      "subject": "Guru Pembimbing",
+      "classNames": [],
+      "status": "active",
+      "createdAt": "2026-11-20T00:48:17.583Z"
+    },
+    {
+      "id": "10000000-0000-4000-8000-000000000104",
+      "nip": "",
+      "name": "Efta Sari, S.Pd., Gr",
+      "email": "efta.sari@guru.absm.sch.id",
+      "username": "efta.sari",
+      "password": "guru123",
+      "subject": "Guru Pembimbing",
+      "classNames": [],
+      "status": "active",
+      "createdAt": "2026-11-20T00:48:17.583Z"
+    },
+    {
+      "id": "10000000-0000-4000-8000-000000000108",
+      "nip": "",
+      "name": "Fasihatun Nisa'",
+      "email": "fasihatun.nisa@guru.absm.sch.id",
+      "username": "fasihatun.nisa",
+      "password": "guru123",
+      "subject": "Musyriifah / Pembimbing",
+      "classNames": [],
+      "status": "active",
+      "createdAt": "2026-11-20T00:48:17.583Z"
+    },
+    {
+      "id": "10000000-0000-4000-8000-000000000101",
+      "nip": "",
+      "name": "Heny Tri Hastutik, S.Pd., Gr",
+      "email": "heny.tri@guru.absm.sch.id",
+      "username": "heny.tri",
+      "password": "guru123",
+      "subject": "Guru Pembimbing",
+      "classNames": [],
+      "status": "active",
+      "createdAt": "2026-11-20T00:48:17.583Z"
+    },
+    {
+      "id": "10000000-0000-4000-8000-000000000106",
+      "nip": "",
+      "name": "M. Akmal Ferdy",
+      "email": "akmal.ferdy@guru.absm.sch.id",
+      "username": "akmal.ferdy",
+      "password": "guru123",
+      "subject": "Guru Pembimbing",
+      "classNames": [],
+      "status": "active",
+      "createdAt": "2026-11-20T00:48:17.583Z"
+    },
+    {
+      "id": "10000000-0000-4000-8000-000000000102",
+      "nip": "",
+      "name": "Siti Wulandari, S. H",
+      "email": "siti.wulandari@guru.absm.sch.id",
+      "username": "siti.wulandari",
+      "password": "guru123",
+      "subject": "Guru Pembimbing",
+      "classNames": [],
+      "status": "active",
+      "createdAt": "2026-11-20T00:48:17.583Z"
+    },
+    {
+      "id": "10000000-0000-4000-8000-000000000103",
+      "nip": "",
+      "name": "Vina Suviatun, S.Pd., Gr",
+      "email": "vina.suviatun@guru.absm.sch.id",
+      "username": "vina.suviatun",
+      "password": "guru123",
+      "subject": "Guru Pembimbing",
+      "classNames": [],
+      "status": "active",
+      "createdAt": "2026-11-20T00:48:17.583Z"
+    }
+  ]
+}
