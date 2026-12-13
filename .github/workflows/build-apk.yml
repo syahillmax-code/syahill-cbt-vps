@@ -995,23 +995,24 @@ jobs:
                   topBar.setOrientation(LinearLayout.HORIZONTAL);
                   topBar.setGravity(Gravity.CENTER_VERTICAL);
                   topBar.setBackgroundColor(Color.parseColor("#1E293B"));
-                  int padH = dp(12);
-                  int padV = dp(7);
-                  topBar.setPadding(padH, padV, padH, padV);
-                  topBar.setMinimumHeight(dp(40));
+                  topBar.setPadding(dp(8), dp(2), dp(8), dp(2));
+                  topBar.setMinimumHeight(dp(27));
                   topBar.setLayoutParams(new LinearLayout.LayoutParams(
                       ViewGroup.LayoutParams.MATCH_PARENT,
                       ViewGroup.LayoutParams.WRAP_CONTENT
                   ));
 
-                  Button btnExit = new Button(this);
+                  TextView btnExit = new TextView(this);
                   btnExit.setText("⎋ KELUAR");
                   btnExit.setTextColor(Color.WHITE);
-                  btnExit.setTextSize(TypedValue.COMPLEX_UNIT_SP, 11f);
+                  btnExit.setTextSize(TypedValue.COMPLEX_UNIT_SP, 9.5f);
                   btnExit.setTypeface(null, Typeface.BOLD);
-                  btnExit.setAllCaps(true);
-                  btnExit.setPadding(dp(12), dp(4), dp(12), dp(4));
-                  btnExit.setMinHeight(0);
+                  btnExit.setGravity(Gravity.CENTER);
+                  btnExit.setSingleLine(true);
+                  btnExit.setIncludeFontPadding(false);
+                  btnExit.setClickable(true);
+                  btnExit.setFocusable(true);
+                  btnExit.setPadding(dp(7), dp(3), dp(7), dp(3));
                   GradientDrawable exitBg = new GradientDrawable();
                   exitBg.setColor(Color.parseColor("#DC2626"));
                   exitBg.setCornerRadius(dp(6));
@@ -1022,12 +1023,8 @@ jobs:
                   centerBannerText = new TextView(this);
                   centerBannerText.setText(bannerMessages[0]);
                   centerBannerText.setTextColor(Color.parseColor("#FDE047"));
-                  centerBannerText.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15f);
-                  if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
-                      centerBannerText.setTypeface(Typeface.create(null, 600, false));
-                  } else {
-                      centerBannerText.setTypeface(null, Typeface.BOLD);
-                  }
+                  centerBannerText.setTextSize(TypedValue.COMPLEX_UNIT_SP, 10.5f);
+                  centerBannerText.setTypeface(null, Typeface.BOLD);
                   centerBannerText.setIncludeFontPadding(false);
                   centerBannerText.setGravity(Gravity.CENTER);
                   centerBannerText.setSingleLine(true);
@@ -1035,7 +1032,7 @@ jobs:
                   LinearLayout.LayoutParams centerParams = new LinearLayout.LayoutParams(
                       0, ViewGroup.LayoutParams.WRAP_CONTENT, 1.0f
                   );
-                  centerParams.setMargins(dp(10), 0, dp(10), 0);
+                  centerParams.setMargins(dp(6), 0, dp(6), 0);
                   centerBannerText.setLayoutParams(centerParams);
                   topBar.addView(centerBannerText);
 
@@ -1049,53 +1046,56 @@ jobs:
                   GradientDrawable statusPillBg = new GradientDrawable();
                   statusPillBg.setColor(Color.parseColor("#0F172A"));
                   statusPillBg.setStroke(dp(1), Color.parseColor("#334155"));
-                  statusPillBg.setCornerRadius(dp(14));
+                  statusPillBg.setCornerRadius(dp(8));
                   rightStatusLayout.setBackground(statusPillBg);
-                  rightStatusLayout.setPadding(dp(10), dp(4), dp(10), dp(4));
+                  rightStatusLayout.setPadding(dp(6), dp(2), dp(6), dp(2));
                   LinearLayout.LayoutParams statusWrapperParams = new LinearLayout.LayoutParams(
                       ViewGroup.LayoutParams.WRAP_CONTENT,
                       ViewGroup.LayoutParams.WRAP_CONTENT
                   );
-                  statusWrapperParams.setMargins(0, 0, dp(8), 0);
+                  statusWrapperParams.setMargins(0, 0, dp(6), 0);
                   rightStatusLayout.setLayoutParams(statusWrapperParams);
 
                   wifiIconView = new WifiSignalView(this);
-                  LinearLayout.LayoutParams wifiIconParams = new LinearLayout.LayoutParams(dp(17), dp(15));
-                  wifiIconParams.setMargins(0, 0, dp(8), 0);
+                  LinearLayout.LayoutParams wifiIconParams = new LinearLayout.LayoutParams(dp(12.5f), dp(11));
+                  wifiIconParams.setMargins(0, 0, dp(4), 0);
                   wifiIconView.setLayoutParams(wifiIconParams);
                   rightStatusLayout.addView(wifiIconView);
 
                   batteryText = new TextView(this);
                   batteryText.setTextColor(Color.parseColor("#34D399"));
-                  batteryText.setTextSize(TypedValue.COMPLEX_UNIT_SP, 11.5f);
+                  batteryText.setTextSize(TypedValue.COMPLEX_UNIT_SP, 9.2f);
                   batteryText.setTypeface(null, Typeface.BOLD);
+                  batteryText.setSingleLine(true);
                   batteryText.setIncludeFontPadding(false);
-                  batteryText.setPadding(0, 0, dp(8), 0);
+                  batteryText.setPadding(0, 0, dp(6), 0);
                   rightStatusLayout.addView(batteryText);
 
                   clockText = new TextView(this);
                   clockText.setTextColor(Color.parseColor("#FBBF24"));
-                  clockText.setTextSize(TypedValue.COMPLEX_UNIT_SP, 11.5f);
+                  clockText.setTextSize(TypedValue.COMPLEX_UNIT_SP, 9.2f);
                   clockText.setTypeface(null, Typeface.BOLD);
+                  clockText.setSingleLine(true);
                   clockText.setIncludeFontPadding(false);
                   rightStatusLayout.addView(clockText);
 
                   rightControlsWrapper.addView(rightStatusLayout);
 
-                  Button btnRefresh = new Button(this);
+                  TextView btnRefresh = new TextView(this);
                   btnRefresh.setText("🔄 Refresh");
                   btnRefresh.setTextColor(Color.WHITE);
-                  btnRefresh.setTextSize(TypedValue.COMPLEX_UNIT_SP, 11.5f);
+                  btnRefresh.setTextSize(TypedValue.COMPLEX_UNIT_SP, 9.5f);
                   btnRefresh.setTypeface(null, Typeface.BOLD);
-                  btnRefresh.setAllCaps(false);
+                  btnRefresh.setGravity(Gravity.CENTER);
+                  btnRefresh.setSingleLine(true);
                   btnRefresh.setIncludeFontPadding(false);
-                  btnRefresh.setPadding(dp(10), dp(4), dp(10), dp(4));
-                  btnRefresh.setMinWidth(0);
-                  btnRefresh.setMinHeight(0);
+                  btnRefresh.setClickable(true);
+                  btnRefresh.setFocusable(true);
+                  btnRefresh.setPadding(dp(7), dp(3), dp(7), dp(3));
                   GradientDrawable refreshBg = new GradientDrawable();
                   refreshBg.setColor(Color.parseColor("#2563EB"));
                   refreshBg.setStroke(dp(1), Color.parseColor("#60A5FA"));
-                  refreshBg.setCornerRadius(dp(14));
+                  refreshBg.setCornerRadius(dp(8));
                   btnRefresh.setBackground(refreshBg);
                   btnRefresh.setOnClickListener(v -> {
                       Toast.makeText(this, "🔄 Memuat ulang halaman...", Toast.LENGTH_SHORT).show();
@@ -1732,7 +1732,7 @@ jobs:
                   finishAndRemoveTask();
               }
 
-              private int dp(int value) {
+              private int dp(float value) {
                   return Math.round(TypedValue.applyDimension(
                       TypedValue.COMPLEX_UNIT_DIP, value, getResources().getDisplayMetrics()
                   ));
