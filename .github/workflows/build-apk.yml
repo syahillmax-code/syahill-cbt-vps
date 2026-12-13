@@ -1,0 +1,1919 @@
+name: Build Android APK (VPS)
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+jobs:
+  build-apk:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Setup Java (JDK 21)
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Install Android SDK packages
+        run: |
+          SDK_ROOT="${ANDROID_SDK_ROOT:-${ANDROID_HOME:-/usr/local/lib/android/sdk}}"
+          mkdir -p "$SDK_ROOT"
+          SDKMANAGER="$(find "$SDK_ROOT" -name sdkmanager -type f 2>/dev/null | head -n 1)"
+          if [ -z "$SDKMANAGER" ]; then
+            mkdir -p "$SDK_ROOT/cmdline-tools"
+            curl -sSL "https://dl.google.com/android/repository/commandlinetools-linux-11076708_latest.zip" -o /tmp/cmdlinetools.zip
+            unzip -q /tmp/cmdlinetools.zip -d "$SDK_ROOT/cmdline-tools"
+            rm -rf "$SDK_ROOT/cmdline-tools/latest"
+            mv "$SDK_ROOT/cmdline-tools/cmdline-tools" "$SDK_ROOT/cmdline-tools/latest"
+            SDKMANAGER="$SDK_ROOT/cmdline-tools/latest/bin/sdkmanager"
+          fi
+          chmod +x "$SDKMANAGER" || true
+          yes | "$SDKMANAGER" --sdk_root="$SDK_ROOT" --licenses >/dev/null || true
+          "$SDKMANAGER" --sdk_root="$SDK_ROOT" "platform-tools" "platforms;android-34" "build-tools;34.0.0"
+
+      - name: Install dependencies & Capacitor
+        run: |
+          npm install --legacy-peer-deps
+          npm install --no-save --legacy-peer-deps @capacitor/cli @capacitor/core @capacitor/android
+
+      - name: Build web app for VPS API
+        env:
+          VITE_API_URL: https://smpabsmcbt.my.id
+        run: npm run build
+
+      - name: Add Android platform if missing
+        run: |
+          if [ ! -f "capacitor.config.json" ] && [ ! -f "capacitor.config.ts" ]; then
+            cat <<'EOF' > capacitor.config.json
+          {
+            "appId": "com.syahill.cbt.vps",
+            "appName": "Syahill Exam VPS",
+            "webDir": "dist"
+          }
+          EOF
+          fi
+          if [ ! -d "android" ]; then
+            npx --yes cap add android
+          fi
+
+      - name: Sync Capacitor Android
+        run: |
+          npx --yes cap sync android
+          if [ -d "custom-icon/res" ]; then
+            cp -rf custom-icon/res/* android/app/src/main/res/
+          fi
+          cat <<'EOF' > android/app/src/main/res/values/strings.xml
+          <?xml version='1.0' encoding='utf-8'?>
+          <resources>
+              <string name="app_name">Syahill Exam VPS</string>
+              <string name="title_activity_main">Syahill Exam VPS</string>
+              <string name="package_name">com.syahill.cbt.vps</string>
+              <string name="custom_url_scheme">com.syahill.cbt.vps</string>
+          </resources>
+          EOF
+
+      - name: Configure Native Exam Lock & Anti-Cheat Security Guard
+        run: |
+          python3 - <<'EOF'
+          with open("android/app/src/main/AndroidManifest.xml", "r", encoding="utf-8") as f:
+              content = f.read()
+
+          if 'android:resizeableActivity' not in content:
+              content = content.replace(
+                  'android:name=".MainActivity"',
+                  'android:name=".MainActivity"\n            android:resizeableActivity="false"\n            android:lockTaskMode="normal"\n            android:excludeFromRecents="true"'
+              )
+
+          perms = [
+              '<uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />',
+              '<uses-permission android:name="android.permission.ACCESS_WIFI_STATE" />',
+              '<uses-permission android:name="android.permission.INTERNET" />',
+              '<uses-permission android:name="android.permission.CAMERA" />',
+              '<uses-permission android:name="android.permission.RECORD_AUDIO" />',
+              '<uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />',
+              '<uses-permission android:name="android.permission.REORDER_TASKS" />',
+              '<uses-permission android:name="android.permission.BLUETOOTH" />',
+              '<uses-permission android:name="android.permission.QUERY_ALL_PACKAGES" />'
+          ]
+          for p in perms:
+              if p not in content:
+                  content = content.replace('<application', p + '\n    <application', 1)
+
+          with open("android/app/src/main/AndroidManifest.xml", "w", encoding="utf-8") as f:
+              f.write(content)
+          EOF
+
+          MAIN_ACT=$(find android/app/src/main/java -name "MainActivity.java" | head -n 1)
+          MAIN_DIR=$(dirname "$MAIN_ACT")
+          PKG_LINE=$(head -n 1 "$MAIN_ACT")
+          PKG_NAME=$(echo "$PKG_LINE" | sed 's/package[[:space:]]*//;s/;//g' | tr -d '\r\n ')
+
+          echo "$PKG_LINE" > "$MAIN_DIR/SafeExamWebView.java"
+          cat <<'EOF' >> "$MAIN_DIR/SafeExamWebView.java"
+
+          import android.content.Context;
+          import android.graphics.Rect;
+          import android.text.InputType;
+          import android.util.AttributeSet;
+          import android.view.inputmethod.EditorInfo;
+          import android.view.inputmethod.InputConnection;
+          import com.getcapacitor.CapacitorWebView;
+
+          public class SafeExamWebView extends CapacitorWebView {
+              private volatile boolean examModeActive = false;
+              private Runnable onWebViewFocusGainedListener;
+              private Runnable onExamImeInterceptListener;
+
+              public SafeExamWebView(Context context, AttributeSet attrs) {
+                  super(context, attrs);
+              }
+
+              public void setExamModeActive(boolean active) {
+                  this.examModeActive = active;
+              }
+
+              public void setOnWebViewFocusGainedListener(Runnable listener) {
+                  this.onWebViewFocusGainedListener = listener;
+              }
+
+              public void setOnExamImeInterceptListener(Runnable listener) {
+                  this.onExamImeInterceptListener = listener;
+              }
+
+              @Override
+              public InputConnection onCreateInputConnection(EditorInfo outAttrs) {
+                  InputConnection ic = super.onCreateInputConnection(outAttrs);
+                  if (outAttrs != null) {
+                      outAttrs.inputType = InputType.TYPE_CLASS_TEXT
+                          | InputType.TYPE_TEXT_VARIATION_PASSWORD
+                          | InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS;
+                      outAttrs.imeOptions |= EditorInfo.IME_FLAG_NO_PERSONALIZED_LEARNING
+                          | EditorInfo.IME_FLAG_NO_EXTRACT_UI;
+                  }
+                  if (examModeActive && onExamImeInterceptListener != null) {
+                      post(onExamImeInterceptListener);
+                  }
+                  return ic;
+              }
+
+              @Override
+              protected void onFocusChanged(boolean focused, int direction, Rect previouslyFocusedRect) {
+                  super.onFocusChanged(focused, direction, previouslyFocusedRect);
+                  if (focused && onWebViewFocusGainedListener != null) {
+                      post(onWebViewFocusGainedListener);
+                  }
+              }
+          }
+          EOF
+
+          python3 - "$PKG_NAME" <<'EOF'
+          import glob, os, sys
+
+          pkg_name = sys.argv[1].strip()
+          custom_wv = f"{pkg_name}.SafeExamWebView"
+          dst_dir = "android/app/src/main/res/layout"
+          os.makedirs(dst_dir, exist_ok=True)
+          patched = 0
+
+          for pattern in [
+              "node_modules/@capacitor/android/**/res/layout/*.xml",
+              "android/app/src/main/res/layout/*.xml",
+          ]:
+              for path in glob.glob(pattern, recursive=True):
+                  with open(path, "r", encoding="utf-8") as f:
+                      xml = f.read()
+                  if "com.getcapacitor.CapacitorWebView" in xml:
+                      xml = xml.replace("com.getcapacitor.CapacitorWebView", custom_wv)
+                      dst_path = os.path.join(dst_dir, os.path.basename(path))
+                      with open(dst_path, "w", encoding="utf-8") as f:
+                          f.write(xml)
+                      patched += 1
+
+          if patched == 0:
+              fallback_path = os.path.join(dst_dir, "bridge_layout_main.xml")
+              fallback_xml = f'''<?xml version="1.0" encoding="utf-8"?>
+          <androidx.coordinatorlayout.widget.CoordinatorLayout xmlns:android="http://schemas.android.com/apk/res/android"
+              android:layout_width="match_parent"
+              android:layout_height="match_parent">
+
+              <{custom_wv}
+                  android:id="@+id/webview"
+                  android:layout_width="match_parent"
+                  android:layout_height="match_parent" />
+          </androidx.coordinatorlayout.widget.CoordinatorLayout>
+          '''
+              with open(fallback_path, "w", encoding="utf-8") as f:
+                  f.write(fallback_xml)
+          EOF
+
+          echo "$PKG_LINE" > "$MAIN_ACT"
+          cat <<'EOF' >> "$MAIN_ACT"
+
+          import android.Manifest;
+          import android.app.ActivityManager;
+          import android.app.AlertDialog;
+          import android.bluetooth.BluetoothAdapter;
+          import android.content.BroadcastReceiver;
+          import android.content.ClipData;
+          import android.content.ClipboardManager;
+          import android.content.Context;
+          import android.content.Intent;
+          import android.content.IntentFilter;
+          import android.content.SharedPreferences;
+          import android.content.pm.ApplicationInfo;
+          import android.content.pm.PackageManager;
+          import android.graphics.Canvas;
+          import android.graphics.Color;
+          import android.graphics.Paint;
+          import android.graphics.RectF;
+          import android.graphics.Typeface;
+          import android.graphics.drawable.GradientDrawable;
+          import android.net.ConnectivityManager;
+          import android.net.Network;
+          import android.net.NetworkCapabilities;
+          import android.net.NetworkInfo;
+          import android.net.wifi.WifiInfo;
+          import android.net.wifi.WifiManager;
+          import android.os.BatteryManager;
+          import android.os.Build;
+          import android.os.Bundle;
+          import android.os.Handler;
+          import android.os.Looper;
+          import android.provider.Settings;
+          import android.text.InputType;
+          import android.text.TextUtils;
+          import android.util.TypedValue;
+          import android.view.ActionMode;
+          import android.view.Gravity;
+          import android.view.KeyEvent;
+          import android.view.MotionEvent;
+          import android.view.View;
+          import android.view.ViewGroup;
+          import android.view.WindowManager;
+          import android.view.inputmethod.InputMethodManager;
+          import android.webkit.JavascriptInterface;
+          import android.webkit.PermissionRequest;
+          import android.webkit.WebChromeClient;
+          import android.webkit.WebResourceError;
+          import android.webkit.WebResourceRequest;
+          import android.webkit.WebSettings;
+          import android.webkit.WebView;
+          import android.widget.Button;
+          import android.widget.EditText;
+          import android.widget.FrameLayout;
+          import android.widget.LinearLayout;
+          import android.widget.TextView;
+          import android.widget.Toast;
+          import androidx.activity.OnBackPressedCallback;
+          import androidx.core.app.ActivityCompat;
+          import androidx.core.content.ContextCompat;
+          import androidx.core.view.WindowCompat;
+          import androidx.core.view.WindowInsetsCompat;
+          import androidx.core.view.WindowInsetsControllerCompat;
+          import com.getcapacitor.BridgeActivity;
+          import com.getcapacitor.BridgeWebViewClient;
+          import java.io.BufferedReader;
+          import java.io.File;
+          import java.io.InputStream;
+          import java.io.InputStreamReader;
+          import java.net.HttpURLConnection;
+          import java.net.URL;
+          import java.text.SimpleDateFormat;
+          import java.util.ArrayList;
+          import java.util.Arrays;
+          import java.util.Date;
+          import java.util.List;
+          import java.util.Locale;
+          import java.util.concurrent.ExecutorService;
+          import java.util.concurrent.Executors;
+          import org.json.JSONArray;
+          import org.json.JSONObject;
+
+          public class MainActivity extends BridgeActivity {
+              private TextView centerBannerText;
+              private LinearLayout rightStatusLayout;
+              private WifiSignalView wifiIconView;
+              private TextView batteryText;
+              private TextView clockText;
+              private LinearLayout networkErrorOverlay;
+              private LinearLayout safeKeyboardContainer;
+              private Button shiftKeyButton;
+              private final List<Button> letterKeyButtons = new ArrayList<>();
+              private boolean isShiftActive = false;
+              private boolean isCapsLockActive = false;
+              private boolean isSafeKeyboardVisible = false;
+              private int batteryLevel = 100;
+              private boolean isCharging = false;
+              private int messageIndex = 0;
+              private boolean isExamActive = false;
+              private boolean webViewConfigured = false;
+              private boolean hasMainFrameError = false;
+              private boolean isNetworkErrorVisible = false;
+              private String lastFailedUrl = null;
+              private volatile boolean hasCustomBannerMessage = false;
+              private AlertDialog securityAlertDialog = null;
+              private final Handler uiHandler = new Handler(Looper.getMainLooper());
+              private final ExecutorService pinSyncExecutor = Executors.newSingleThreadExecutor();
+              private static final long AUTO_RETRY_INTERVAL_MS = 5000L;
+
+              private static class WifiSignalView extends View {
+                  private int signalBars = 4;
+                  private boolean isConnected = true;
+                  private final Paint arcPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+                  private final Paint dotPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+                  private final Paint slashPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+                  private final RectF arcRect = new RectF();
+
+                  public WifiSignalView(Context context) {
+                      super(context);
+                      arcPaint.setStyle(Paint.Style.STROKE);
+                      arcPaint.setStrokeCap(Paint.Cap.ROUND);
+                      dotPaint.setStyle(Paint.Style.FILL);
+                      slashPaint.setStyle(Paint.Style.STROKE);
+                      slashPaint.setStrokeCap(Paint.Cap.ROUND);
+                  }
+
+                  public void setSignalState(boolean connected, int bars) {
+                      if (this.isConnected != connected || this.signalBars != bars) {
+                          this.isConnected = connected;
+                          this.signalBars = Math.max(0, Math.min(4, bars));
+                          invalidate();
+                      }
+                  }
+
+                  @Override
+                  protected void onDraw(Canvas canvas) {
+                      super.onDraw(canvas);
+                      float w = getWidth();
+                      float h = getHeight();
+                      if (w <= 0 || h <= 0) return;
+
+                      float cx = w * 0.5f;
+                      float cy = h * 0.82f;
+                      float maxRadius = Math.min(w * 0.46f, h * 0.68f);
+                      float strokeW = Math.max(2.0f, h * 0.115f);
+
+                      arcPaint.setStrokeWidth(strokeW);
+                      slashPaint.setStrokeWidth(strokeW);
+
+                      int activeColor;
+                      if (!isConnected || signalBars <= 0) {
+                          activeColor = Color.parseColor("#F87171");
+                      } else if (signalBars == 1) {
+                          activeColor = Color.parseColor("#FBBF24");
+                      } else {
+                          activeColor = Color.parseColor("#38BDF8");
+                      }
+                      int dimColor = Color.parseColor("#334155");
+
+                      dotPaint.setColor(isConnected && signalBars >= 1 ? activeColor : dimColor);
+                      canvas.drawCircle(cx, cy, strokeW * 0.68f, dotPaint);
+
+                      float[] ratios = new float[] { 0.42f, 0.71f, 1.0f };
+                      for (int i = 0; i < ratios.length; i++) {
+                          float r = maxRadius * ratios[i];
+                          arcRect.set(cx - r, cy - r, cx + r, cy + r);
+                          boolean lit = isConnected && signalBars >= (i + 2);
+                          arcPaint.setColor(lit ? activeColor : dimColor);
+                          canvas.drawArc(arcRect, -135f, 90f, false, arcPaint);
+                      }
+
+                      if (!isConnected || signalBars <= 0) {
+                          slashPaint.setColor(Color.parseColor("#F87171"));
+                          canvas.drawLine(w * 0.22f, h * 0.20f, w * 0.78f, h * 0.84f, slashPaint);
+                      }
+                  }
+              }
+
+              private static final int REQ_CODE_CAMERA_AUDIO = 1001;
+              private static final String PREFS_NAME = "SyahillExamVpsPrefs";
+              private static final String KEY_EXIT_PIN = "exit_apk_pin";
+              private static final String DEFAULT_EXIT_PIN = "1112";
+              private static final String VPS_API_BASE_URL = "https://smpabsmcbt.my.id";
+              private String dynamicExitPin = DEFAULT_EXIT_PIN;
+
+              private static final List<String> BANNED_PACKAGES = Arrays.asList(
+                  "com.lwi.android.flapps",
+                  "com.lwi.android.flappsfull",
+                  "com.parallel.space.lite",
+                  "com.lbe.parallel.intl",
+                  "com.ludashi.dualspace",
+                  "com.excelliance.dualaid",
+                  "com.topjohnwu.magisk",
+                  "eu.chainfire.supersu",
+                  "com.koushikdutta.superuser",
+                  "com.noshufou.android.su",
+                  "com.kingroot.kinguser",
+                  "com.kingoapp.root",
+                  "catch_.me_.if_.you_.can_",
+                  "com.kimcy929.screenrecorder",
+                  "com.hecorat.screenrecorder.free",
+                  "com.mobzapp.screenstream.trial",
+                  "com.truedevelopersstudio.automatictap.autoclicker",
+                  "com.opautoclicker.autoclicker",
+                  "com.assistivetouch.ios.launcher",
+                  "com.fooview.android.fooview"
+              );
+
+              private final String[] bannerMessages = new String[] {
+                  "👁️ Mr. Sahil is watching you!!",
+                  "✨ Kejujuran adalah kunci kesuksesan sejati!",
+                  "👁️ Mr. Sahil is watching you!! — Fokus pada ujianmu!",
+                  "💪 Kerjakan dengan percaya diri, kamu pasti bisa!",
+                  "📖 Baca setiap soal dengan teliti sebelum menjawab!",
+                  "🌟 Prestasi terbaik lahir dari usaha dan kejujuranmu sendiri!",
+                  "🧠 Tetap tenang, jangan terburu-buru, dan periksa kembali jawabanmu!",
+                  "🏆 Hasil tidak akan pernah mengkhianati proses belajar yang sungguh-sungguh!",
+                  "🔒 Tetap fokus pada layar ujian, kamera dan sistem pengawas selalu aktif!",
+                  "🤲 Awali dengan doa, kerjakan dengan jujur, dan raih hasil terbaik!"
+              };
+
+              private void persistExitPin(String newPin) {
+                  if (newPin != null && !newPin.trim().isEmpty()) {
+                      dynamicExitPin = newPin.trim();
+                      SharedPreferences prefs = getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);
+                      prefs.edit().putString(KEY_EXIT_PIN, dynamicExitPin).apply();
+                  }
+              }
+
+              private String extractExitPinFromExamJson(JSONObject obj) {
+                  if (obj == null) return null;
+                  String[] fields = new String[] { "exit_pin", "exit_apk_pin", "pin_keluar_apk", "exitPin" };
+                  for (String field : fields) {
+                      if (obj.has(field) && !obj.isNull(field)) {
+                          String val = obj.optString(field, "").trim();
+                          if (!val.isEmpty() && !"null".equalsIgnoreCase(val)) {
+                              return val;
+                          }
+                      }
+                  }
+                  return null;
+              }
+
+              private String fetchExitPinFromVpsEndpoint(String endpointUrl) {
+                  HttpURLConnection conn = null;
+                  try {
+                      URL url = new URL(endpointUrl);
+                      conn = (HttpURLConnection) url.openConnection();
+                      conn.setRequestMethod("GET");
+                      conn.setConnectTimeout(4000);
+                      conn.setReadTimeout(4000);
+                      conn.setRequestProperty("Accept", "application/json");
+
+                      int statusCode = conn.getResponseCode();
+                      if (statusCode < 200 || statusCode >= 300) {
+                          return null;
+                      }
+
+                      InputStream is = conn.getInputStream();
+                      BufferedReader reader = new BufferedReader(new InputStreamReader(is, "UTF-8"));
+                      StringBuilder sb = new StringBuilder();
+                      String line;
+                      while ((line = reader.readLine()) != null) {
+                          sb.append(line);
+                      }
+                      reader.close();
+
+                      JSONArray arr = new JSONArray(sb.toString());
+                      String fallbackPin = null;
+                      for (int i = 0; i < arr.length(); i++) {
+                          JSONObject item = arr.optJSONObject(i);
+                          String pin = extractExitPinFromExamJson(item);
+                          if (pin == null) continue;
+                          String status = item.optString("status", "").trim();
+                          if ("active".equalsIgnoreCase(status)) {
+                              return pin;
+                          }
+                          if (fallbackPin == null) {
+                              fallbackPin = pin;
+                          }
+                      }
+                      return fallbackPin;
+                  } catch (Exception ignored) {
+                      return null;
+                  } finally {
+                      if (conn != null) {
+                          conn.disconnect();
+                      }
+                  }
+              }
+
+              private void syncExitPinFromWebViewLocalStorage(final Runnable onDone) {
+                  runOnUiThread(() -> {
+                      try {
+                          WebView webView = getBridge() != null ? getBridge().getWebView() : null;
+                          if (webView != null) {
+                              String js = "(function(){try{" +
+                                  "var p = window.__ABSM_EXAM_EXIT_PIN__ || localStorage.getItem('absm_exam_protector_exit_pin_v1') || localStorage.getItem('cbt_android_exit_pin') || '';" +
+                                  "return String(p || '').trim();" +
+                                  "}catch(e){return '';}})();";
+                              webView.evaluateJavascript(js, value -> {
+                                  if (value != null) {
+                                      String cleaned = value.trim();
+                                      if (cleaned.length() >= 2 && cleaned.charAt(0) == '"' && cleaned.charAt(cleaned.length() - 1) == '"') {
+                                          cleaned = cleaned.substring(1, cleaned.length() - 1).trim();
+                                      }
+                                      if (!cleaned.isEmpty() && !"null".equalsIgnoreCase(cleaned) && !"undefined".equalsIgnoreCase(cleaned)) {
+                                          persistExitPin(cleaned);
+                                      }
+                                  }
+                                  if (onDone != null) {
+                                      onDone.run();
+                                  }
+                              });
+                              return;
+                          }
+                      } catch (Exception ignored) {}
+                      if (onDone != null) {
+                          onDone.run();
+                      }
+                  });
+              }
+
+              private void syncExitPinFromVps(final Runnable onComplete) {
+                  try {
+                      pinSyncExecutor.execute(() -> {
+                          String fetchedPin = fetchExitPinFromVpsEndpoint(VPS_API_BASE_URL + "/api/exams");
+                          if (fetchedPin != null && !fetchedPin.isEmpty()) {
+                              final String latestPin = fetchedPin;
+                              runOnUiThread(() -> {
+                                  persistExitPin(latestPin);
+                                  if (onComplete != null) {
+                                      onComplete.run();
+                                  }
+                              });
+                          } else {
+                              syncExitPinFromWebViewLocalStorage(onComplete);
+                          }
+                      });
+                  } catch (Exception ignored) {
+                      syncExitPinFromWebViewLocalStorage(onComplete);
+                  }
+              }
+
+              public class AndroidExamLockBridge {
+                  @JavascriptInterface
+                  public void updateExitPin(String newPin) {
+                      persistExitPin(newPin);
+                  }
+
+                  @JavascriptInterface
+                  public void setExitPin(String newPin) {
+                      persistExitPin(newPin);
+                  }
+
+                  @JavascriptInterface
+                  public String getExitPin() {
+                      return dynamicExitPin;
+                  }
+
+                  @JavascriptInterface
+                  public void setExamMode(boolean active) {
+                      isExamActive = active;
+                      runOnUiThread(() -> {
+                          try {
+                              WebView webView = getBridge() != null ? getBridge().getWebView() : null;
+                              if (webView instanceof SafeExamWebView) {
+                                  ((SafeExamWebView) webView).setExamModeActive(active);
+                              }
+                          } catch (Exception ignored) {}
+                          updateExamBadgeVisibility();
+                          clearSystemClipboard();
+                          if (!active) {
+                              hideSafeKeyboard(false);
+                          } else {
+                              hideSystemKeyboard();
+                          }
+                          injectAntiCopyGuard();
+                          runSecurityAudit();
+                      });
+                  }
+
+                  @JavascriptInterface
+                  public void onTextInputFocused(final boolean isMultiline) {
+                      runOnUiThread(() -> {
+                          if (!isExamActive) return;
+                          clearSystemClipboard();
+                          hideSystemKeyboard();
+                          showSafeKeyboard();
+                          uiHandler.postDelayed(() -> hideSystemKeyboard(), 60);
+                          uiHandler.postDelayed(() -> hideSystemKeyboard(), 180);
+                      });
+                  }
+
+                  @JavascriptInterface
+                  public void onTextInputBlurred() {
+                      runOnUiThread(() -> hideSafeKeyboard(false));
+                  }
+
+                  @JavascriptInterface
+                  public void setBannerMessage(String msg) {
+                      if (msg != null && !msg.trim().isEmpty()) {
+                          final String cleanMsg = msg.trim();
+                          hasCustomBannerMessage = true;
+                          runOnUiThread(() -> {
+                              if (centerBannerText != null) {
+                                  centerBannerText.setText("📢 " + cleanMsg);
+                                  centerBannerText.setTextColor(Color.parseColor("#FDE047"));
+                              }
+                          });
+                      }
+                  }
+
+                  @JavascriptInterface
+                  public void clearBannerMessage() {
+                      hasCustomBannerMessage = false;
+                      runOnUiThread(() -> {
+                          if (centerBannerText != null) {
+                              centerBannerText.setText(bannerMessages[messageIndex]);
+                              centerBannerText.setTextColor(Color.parseColor("#FDE047"));
+                          }
+                      });
+                  }
+              }
+
+              private final Runnable backspaceRepeatRunnable = new Runnable() {
+                  @Override
+                  public void run() {
+                      if (!isSafeKeyboardVisible) return;
+                      sendSafeKeyToWebView("backspace", "");
+                      uiHandler.postDelayed(this, 75);
+                  }
+              };
+
+              private final BroadcastReceiver batteryReceiver = new BroadcastReceiver() {
+                  @Override
+                  public void onReceive(Context context, Intent intent) {
+                      int level = intent.getIntExtra(BatteryManager.EXTRA_LEVEL, -1);
+                      int scale = intent.getIntExtra(BatteryManager.EXTRA_SCALE, -1);
+                      int status = intent.getIntExtra(BatteryManager.EXTRA_STATUS, -1);
+                      isCharging = (status == BatteryManager.BATTERY_STATUS_CHARGING || status == BatteryManager.BATTERY_STATUS_FULL);
+                      if (level >= 0 && scale > 0) {
+                          batteryLevel = Math.round((level * 100f) / scale);
+                          updateStatusText();
+                      }
+                  }
+              };
+
+              private final Runnable autoRetryRunnable = new Runnable() {
+                  @Override
+                  public void run() {
+                      if (!isNetworkErrorVisible) return;
+                      reloadWebViewNow();
+                      uiHandler.postDelayed(this, AUTO_RETRY_INTERVAL_MS);
+                  }
+              };
+
+              private final Runnable tickerRunnable = new Runnable() {
+                  private int secondsCounter = 0;
+                  @Override
+                  public void run() {
+                      updateStatusText();
+                      secondsCounter++;
+                      if (secondsCounter % 3 == 0) {
+                          clearSystemClipboard();
+                          injectAntiCopyGuard();
+                          runSecurityAudit();
+                      }
+                      if (secondsCounter % 180 == 0 && centerBannerText != null && isExamActive && !hasCustomBannerMessage) {
+                          messageIndex = (messageIndex + 1) % bannerMessages.length;
+                          centerBannerText.setText(bannerMessages[messageIndex]);
+                          centerBannerText.setTextColor(Color.parseColor("#FDE047"));
+                      }
+                      uiHandler.postDelayed(this, 1000);
+                  }
+              };
+
+              @Override
+              protected void onCreate(Bundle savedInstanceState) {
+                  super.onCreate(savedInstanceState);
+
+                  WindowCompat.setDecorFitsSystemWindows(getWindow(), false);
+                  if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+                      WindowManager.LayoutParams lp = getWindow().getAttributes();
+                      lp.layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES;
+                      getWindow().setAttributes(lp);
+                  }
+
+                  SharedPreferences prefs = getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);
+                  String cachedPin = prefs.getString(KEY_EXIT_PIN, DEFAULT_EXIT_PIN);
+                  dynamicExitPin = (cachedPin != null && !cachedPin.trim().isEmpty()) ? cachedPin.trim() : DEFAULT_EXIT_PIN;
+                  syncExitPinFromVps(null);
+
+                  getWindow().addFlags(
+                      WindowManager.LayoutParams.FLAG_SECURE |
+                      WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON |
+                      WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS
+                  );
+
+                  getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
+                      @Override
+                      public void handleOnBackPressed() {
+                      }
+                  });
+
+                  setupExambroTopBar();
+                  Intent batteryStatus = registerReceiver(batteryReceiver, new IntentFilter(Intent.ACTION_BATTERY_CHANGED));
+                  if (batteryStatus != null) {
+                      int level = batteryStatus.getIntExtra(BatteryManager.EXTRA_LEVEL, -1);
+                      int scale = batteryStatus.getIntExtra(BatteryManager.EXTRA_SCALE, -1);
+                      int status = batteryStatus.getIntExtra(BatteryManager.EXTRA_STATUS, -1);
+                      isCharging = (status == BatteryManager.BATTERY_STATUS_CHARGING || status == BatteryManager.BATTERY_STATUS_FULL);
+                      if (level >= 0 && scale > 0) {
+                          batteryLevel = Math.round((level * 100f) / scale);
+                      }
+                  }
+                  updateStatusText();
+                  uiHandler.post(tickerRunnable);
+
+                  clearSystemClipboard();
+                  requestCameraAndAudioPermissions();
+                  enableImmersiveMode();
+                  enforceLockTask();
+                  runSecurityAudit();
+              }
+
+              @Override
+              public ActionMode onWindowStartingActionMode(ActionMode.Callback callback) {
+                  return null;
+              }
+
+              @Override
+              public ActionMode onWindowStartingActionMode(ActionMode.Callback callback, int type) {
+                  return null;
+              }
+
+              private void injectAntiCopyGuard() {
+                  try {
+                      WebView webView = getBridge() != null ? getBridge().getWebView() : null;
+                      if (webView != null) {
+                          String modeFlag = isExamActive ? "true" : "false";
+                          String js = "(function(){" +
+                              "window.__syahillExamMode = " + modeFlag + ";" +
+                              "if(!window.__syahillExamMode){" +
+                              "  var touched = document.querySelectorAll('[data-syahill-ime-locked]');" +
+                              "  for(var i=0;i<touched.length;i++){" +
+                              "    var prev = touched[i].getAttribute('data-syahill-prev-im');" +
+                              "    if(prev){ touched[i].setAttribute('inputmode', prev); } else { touched[i].removeAttribute('inputmode'); }" +
+                              "    touched[i].removeAttribute('data-syahill-ime-locked');" +
+                              "  }" +
+                              "}" +
+                              "if(!window.__syahillAntiCopy){" +
+                              "  window.__syahillAntiCopy = true;" +
+                              "  var st = document.createElement('style');" +
+                              "  st.innerHTML = '*{-webkit-user-select:none!important;user-select:none!important;-webkit-touch-callout:none!important;} input,textarea{-webkit-user-select:text!important;user-select:text!important;}';" +
+                              "  if(document.head){ document.head.appendChild(st); }" +
+                              "  ['copy','cut','paste','drop','contextmenu','selectstart'].forEach(function(ev){" +
+                              "    document.addEventListener(ev, function(e){" +
+                              "      if(ev==='selectstart' && e.target && (e.target.tagName==='INPUT' || e.target.tagName==='TEXTAREA')) return;" +
+                              "      e.preventDefault(); e.stopPropagation(); return false;" +
+                              "    }, true);" +
+                              "  });" +
+                              "}" +
+                              "if(!window.__syahillSafeKeyboardGuard){" +
+                              "  window.__syahillSafeKeyboardGuard = true;" +
+                              "  var nonTextTypes = {radio:1,checkbox:1,button:1,submit:1,reset:1,file:1,range:1,color:1,hidden:1,image:1};" +
+                              "  function isEditableTextEl(el){" +
+                              "    if(!el || !el.tagName) return false;" +
+                              "    var tag = el.tagName.toUpperCase();" +
+                              "    if(el.disabled || el.readOnly) return false;" +
+                              "    if(tag==='TEXTAREA') return true;" +
+                              "    if(tag==='INPUT'){" +
+                              "      var t = String(el.getAttribute('type') || 'text').toLowerCase();" +
+                              "      return !nonTextTypes[t];" +
+                              "    }" +
+                              "    return false;" +
+                              "  }" +
+                              "  function lockAndNotify(el){" +
+                              "    if(!window.__syahillExamMode || !isEditableTextEl(el)) return;" +
+                              "    if(!el.hasAttribute('data-syahill-ime-locked')){" +
+                              "      var origIm = el.getAttribute('inputmode') || '';" +
+                              "      if(origIm && origIm !== 'none'){ el.setAttribute('data-syahill-prev-im', origIm); }" +
+                              "      el.setAttribute('data-syahill-ime-locked', '1');" +
+                              "    }" +
+                              "    el.setAttribute('inputmode', 'none');" +
+                              "    el.setAttribute('translate', 'no');" +
+                              "    el.setAttribute('autocomplete', 'off');" +
+                              "    el.setAttribute('autocorrect', 'off');" +
+                              "    el.setAttribute('autocapitalize', 'off');" +
+                              "    el.setAttribute('spellcheck', 'false');" +
+                              "    el.setAttribute('data-gramm', 'false');" +
+                              "    if(window.AndroidExamLock && typeof window.AndroidExamLock.onTextInputFocused === 'function'){" +
+                              "      window.AndroidExamLock.onTextInputFocused(el.tagName.toUpperCase()==='TEXTAREA');" +
+                              "    }" +
+                              "    setTimeout(function(){ try{ if(document.activeElement===el){ el.scrollIntoView({behavior:'smooth',block:'center'}); } }catch(err){} }, 180);" +
+                              "  }" +
+                              "  document.addEventListener('pointerdown', function(e){" +
+                              "    if(!window.__syahillExamMode) return;" +
+                              "    if(isEditableTextEl(e.target)){ lockAndNotify(e.target); }" +
+                              "  }, true);" +
+                              "  document.addEventListener('focusin', function(e){" +
+                              "    if(!window.__syahillExamMode) return;" +
+                              "    if(isEditableTextEl(e.target)){ lockAndNotify(e.target); }" +
+                              "  }, true);" +
+                              "  document.addEventListener('focusout', function(){" +
+                              "    setTimeout(function(){" +
+                              "      if(!isEditableTextEl(document.activeElement)){" +
+                              "        if(window.AndroidExamLock && typeof window.AndroidExamLock.onTextInputBlurred === 'function'){" +
+                              "          window.AndroidExamLock.onTextInputBlurred();" +
+                              "        }" +
+                              "      }" +
+                              "    }, 120);" +
+                              "  }, true);" +
+                              "}" +
+                              "})();";
+                          webView.evaluateJavascript(js, null);
+                      }
+                  } catch (Exception ignored) {}
+              }
+
+              private void clearSystemClipboard() {
+                  try {
+                      ClipboardManager clipboard = (ClipboardManager) getSystemService(Context.CLIPBOARD_SERVICE);
+                      if (clipboard != null) {
+                          if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+                              clipboard.clearPrimaryClip();
+                          } else {
+                              clipboard.setPrimaryClip(ClipData.newPlainText("", ""));
+                          }
+                      }
+                  } catch (Exception ignored) {}
+              }
+
+              private void runSecurityAudit() {
+                  String violation = checkSecurityViolation();
+                  if (violation != null) {
+                      showBlockingSecurityDialog(violation);
+                  } else if (securityAlertDialog != null && securityAlertDialog.isShowing()) {
+                      securityAlertDialog.dismiss();
+                      securityAlertDialog = null;
+                      enableImmersiveMode();
+                  }
+              }
+
+              private String checkSecurityViolation() {
+                  if (isDeviceRooted()) {
+                      return "Perangkat terdeteksi dalam kondisi ROOT / Magisk.\nUjian tidak dapat dilanjutkan di perangkat yang sudah di-root.";
+                  }
+
+                  try {
+                      BluetoothAdapter btAdapter = BluetoothAdapter.getDefaultAdapter();
+                      if (btAdapter != null && btAdapter.isEnabled()) {
+                          return "Bluetooth terdeteksi AKTIF.\nSilakan matikan Bluetooth terlebih dahulu untuk melanjutkan ujian.";
+                      }
+                  } catch (Exception ignored) {}
+
+                  try {
+                      int adb = Settings.Global.getInt(getContentResolver(), Settings.Global.ADB_ENABLED, 0);
+                      if (adb == 1) {
+                          return "USB Debugging (Opsi Pengembang) terdeteksi AKTIF.\nSilakan matikan USB Debugging di Pengaturan perangkat.";
+                      }
+                  } catch (Exception ignored) {}
+
+                  if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N && isInMultiWindowMode()) {
+                      return "Mode Layar Belah (Split Screen / Multi-Window) tidak diperbolehkan selama ujian berlangsung.";
+                  }
+
+                  String foundBanned = findInstalledBannedApp();
+                  if (foundBanned != null) {
+                      return "Aplikasi Terlarang Terdeteksi (" + foundBanned + ").\nSilakan hapus (uninstall) atau nonaktifkan aplikasi tersebut terlebih dahulu.";
+                  }
+
+                  return null;
+              }
+
+              private boolean isDeviceRooted() {
+                  String buildTags = Build.TAGS;
+                  if (buildTags != null && buildTags.contains("test-keys")) {
+                      return true;
+                  }
+                  String[] paths = {
+                      "/system/app/Superuser.apk",
+                      "/sbin/su",
+                      "/system/bin/su",
+                      "/system/xbin/su",
+                      "/data/local/xbin/su",
+                      "/data/local/bin/su",
+                      "/system/sd/xbin/su",
+                      "/system/bin/failsafe/su",
+                      "/data/local/su",
+                      "/su/bin/su"
+                  };
+                  for (String path : paths) {
+                      if (new File(path).exists()) {
+                          return true;
+                      }
+                  }
+                  return false;
+              }
+
+              private String findInstalledBannedApp() {
+                  PackageManager pm = getPackageManager();
+                  for (String pkg : BANNED_PACKAGES) {
+                      try {
+                          ApplicationInfo info = pm.getApplicationInfo(pkg, 0);
+                          if (info != null && info.enabled) {
+                              return pkg;
+                          }
+                      } catch (PackageManager.NameNotFoundException ignored) {}
+                  }
+                  return null;
+              }
+
+              private void showBlockingSecurityDialog(String reason) {
+                  if (securityAlertDialog != null && securityAlertDialog.isShowing()) {
+                      securityAlertDialog.setMessage(reason);
+                      return;
+                  }
+                  AlertDialog.Builder builder = new AlertDialog.Builder(this);
+                  builder.setTitle("Keamanan Terdeteksi");
+                  builder.setMessage(reason);
+                  builder.setCancelable(false);
+                  builder.setPositiveButton("PERIKSA ULANG", (dialog, which) -> {
+                      securityAlertDialog = null;
+                      runSecurityAudit();
+                  });
+                  builder.setNegativeButton("KELUAR", (dialog, which) -> {
+                      exitExamApp();
+                  });
+                  securityAlertDialog = builder.create();
+                  securityAlertDialog.show();
+              }
+
+              private void requestCameraAndAudioPermissions() {
+                  List<String> needed = new ArrayList<>();
+                  if (ContextCompat.checkSelfPermission(this, Manifest.permission.CAMERA) != PackageManager.PERMISSION_GRANTED) {
+                      needed.add(Manifest.permission.CAMERA);
+                  }
+                  if (ContextCompat.checkSelfPermission(this, Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
+                      needed.add(Manifest.permission.RECORD_AUDIO);
+                  }
+                  if (!needed.isEmpty()) {
+                      ActivityCompat.requestPermissions(this, needed.toArray(new String[0]), REQ_CODE_CAMERA_AUDIO);
+                  }
+              }
+
+              private void setupExambroTopBar() {
+                  ViewGroup contentParent = findViewById(android.R.id.content);
+                  if (contentParent == null || contentParent.getChildCount() == 0) return;
+
+                  View webContainer = contentParent.getChildAt(0);
+                  contentParent.removeView(webContainer);
+
+                  LinearLayout rootLayout = new LinearLayout(this);
+                  rootLayout.setOrientation(LinearLayout.VERTICAL);
+                  rootLayout.setBackgroundColor(Color.parseColor("#0F172A"));
+                  rootLayout.setLayoutParams(new FrameLayout.LayoutParams(
+                      ViewGroup.LayoutParams.MATCH_PARENT,
+                      ViewGroup.LayoutParams.MATCH_PARENT
+                  ));
+
+                  LinearLayout topBar = new LinearLayout(this);
+                  topBar.setOrientation(LinearLayout.HORIZONTAL);
+                  topBar.setGravity(Gravity.CENTER_VERTICAL);
+                  topBar.setBackgroundColor(Color.parseColor("#1E293B"));
+                  topBar.setPadding(dp(12), dp(7), dp(12), dp(7));
+                  topBar.setMinimumHeight(dp(40));
+                  topBar.setLayoutParams(new LinearLayout.LayoutParams(
+                      ViewGroup.LayoutParams.MATCH_PARENT,
+                      ViewGroup.LayoutParams.WRAP_CONTENT
+                  ));
+
+                  Button btnExit = new Button(this);
+                  btnExit.setText("⎋ KELUAR");
+                  btnExit.setTextColor(Color.WHITE);
+                  btnExit.setTextSize(TypedValue.COMPLEX_UNIT_SP, 11);
+                  btnExit.setTypeface(null, Typeface.BOLD);
+                  btnExit.setAllCaps(true);
+                  btnExit.setPadding(dp(12), dp(4), dp(12), dp(4));
+                  btnExit.setMinHeight(0);
+                  GradientDrawable exitBg = new GradientDrawable();
+                  exitBg.setColor(Color.parseColor("#DC2626"));
+                  exitBg.setCornerRadius(dp(6));
+                  btnExit.setBackground(exitBg);
+                  btnExit.setOnClickListener(v -> showExitConfirmationDialog());
+                  topBar.addView(btnExit);
+
+                  centerBannerText = new TextView(this);
+                  centerBannerText.setText(bannerMessages[0]);
+                  centerBannerText.setTextColor(Color.parseColor("#FDE047"));
+                  centerBannerText.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15f);
+                  if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+                      centerBannerText.setTypeface(Typeface.create(null, 600, false));
+                  } else {
+                      centerBannerText.setTypeface(null, Typeface.BOLD);
+                  }
+                  centerBannerText.setIncludeFontPadding(false);
+                  centerBannerText.setGravity(Gravity.CENTER);
+                  centerBannerText.setSingleLine(true);
+                  centerBannerText.setEllipsize(TextUtils.TruncateAt.END);
+                  LinearLayout.LayoutParams centerParams = new LinearLayout.LayoutParams(
+                      0, ViewGroup.LayoutParams.WRAP_CONTENT, 1.0f
+                  );
+                  centerParams.setMargins(dp(10), 0, dp(10), 0);
+                  centerBannerText.setLayoutParams(centerParams);
+                  topBar.addView(centerBannerText);
+
+                  LinearLayout rightControlsWrapper = new LinearLayout(this);
+                  rightControlsWrapper.setOrientation(LinearLayout.HORIZONTAL);
+                  rightControlsWrapper.setGravity(Gravity.CENTER_VERTICAL);
+
+                  rightStatusLayout = new LinearLayout(this);
+                  rightStatusLayout.setOrientation(LinearLayout.HORIZONTAL);
+                  rightStatusLayout.setGravity(Gravity.CENTER_VERTICAL);
+                  GradientDrawable statusPillBg = new GradientDrawable();
+                  statusPillBg.setColor(Color.parseColor("#0F172A"));
+                  statusPillBg.setStroke(dp(1), Color.parseColor("#334155"));
+                  statusPillBg.setCornerRadius(dp(14));
+                  rightStatusLayout.setBackground(statusPillBg);
+                  rightStatusLayout.setPadding(dp(10), dp(4), dp(10), dp(4));
+                  LinearLayout.LayoutParams statusWrapperParams = new LinearLayout.LayoutParams(
+                      ViewGroup.LayoutParams.WRAP_CONTENT,
+                      ViewGroup.LayoutParams.WRAP_CONTENT
+                  );
+                  statusWrapperParams.setMargins(0, 0, dp(8), 0);
+                  rightStatusLayout.setLayoutParams(statusWrapperParams);
+
+                  wifiIconView = new WifiSignalView(this);
+                  LinearLayout.LayoutParams wifiIconParams = new LinearLayout.LayoutParams(dp(17), dp(15));
+                  wifiIconParams.setMargins(0, 0, dp(8), 0);
+                  wifiIconView.setLayoutParams(wifiIconParams);
+                  rightStatusLayout.addView(wifiIconView);
+
+                  batteryText = new TextView(this);
+                  batteryText.setTextColor(Color.parseColor("#34D399"));
+                  batteryText.setTextSize(TypedValue.COMPLEX_UNIT_SP, 11.5f);
+                  batteryText.setTypeface(null, Typeface.BOLD);
+                  batteryText.setIncludeFontPadding(false);
+                  batteryText.setPadding(0, 0, dp(8), 0);
+                  rightStatusLayout.addView(batteryText);
+
+                  clockText = new TextView(this);
+                  clockText.setTextColor(Color.parseColor("#FBBF24"));
+                  clockText.setTextSize(TypedValue.COMPLEX_UNIT_SP, 11.5f);
+                  clockText.setTypeface(null, Typeface.BOLD);
+                  clockText.setIncludeFontPadding(false);
+                  rightStatusLayout.addView(clockText);
+
+                  rightControlsWrapper.addView(rightStatusLayout);
+
+                  Button btnRefresh = new Button(this);
+                  btnRefresh.setText("🔄 Refresh");
+                  btnRefresh.setTextColor(Color.WHITE);
+                  btnRefresh.setTextSize(TypedValue.COMPLEX_UNIT_SP, 11.5f);
+                  btnRefresh.setTypeface(null, Typeface.BOLD);
+                  btnRefresh.setAllCaps(false);
+                  btnRefresh.setIncludeFontPadding(false);
+                  btnRefresh.setPadding(dp(10), dp(4), dp(10), dp(4));
+                  btnRefresh.setMinWidth(0);
+                  btnRefresh.setMinHeight(0);
+                  GradientDrawable refreshBg = new GradientDrawable();
+                  refreshBg.setColor(Color.parseColor("#2563EB"));
+                  refreshBg.setStroke(dp(1), Color.parseColor("#60A5FA"));
+                  refreshBg.setCornerRadius(dp(14));
+                  btnRefresh.setBackground(refreshBg);
+                  btnRefresh.setOnClickListener(v -> {
+                      Toast.makeText(this, "🔄 Memuat ulang halaman...", Toast.LENGTH_SHORT).show();
+                      reloadWebViewNow();
+                      if (isNetworkErrorVisible) {
+                          uiHandler.removeCallbacks(autoRetryRunnable);
+                          uiHandler.postDelayed(autoRetryRunnable, AUTO_RETRY_INTERVAL_MS);
+                      }
+                      enableImmersiveMode();
+                  });
+                  rightControlsWrapper.addView(btnRefresh);
+
+                  topBar.addView(rightControlsWrapper);
+
+                  rootLayout.addView(topBar);
+
+                  FrameLayout webFrameContainer = new FrameLayout(this);
+                  LinearLayout.LayoutParams webFrameParams = new LinearLayout.LayoutParams(
+                      ViewGroup.LayoutParams.MATCH_PARENT, 0, 1.0f
+                  );
+                  webFrameContainer.setLayoutParams(webFrameParams);
+
+                  webContainer.setLayoutParams(new FrameLayout.LayoutParams(
+                      ViewGroup.LayoutParams.MATCH_PARENT,
+                      ViewGroup.LayoutParams.MATCH_PARENT
+                  ));
+                  webFrameContainer.addView(webContainer);
+
+                  networkErrorOverlay = buildNetworkErrorOverlay();
+                  webFrameContainer.addView(networkErrorOverlay);
+
+                  rootLayout.addView(webFrameContainer);
+
+                  safeKeyboardContainer = buildSafeExamKeyboard();
+                  rootLayout.addView(safeKeyboardContainer);
+
+                  contentParent.addView(rootLayout);
+                  updateExamBadgeVisibility();
+                  updateStatusText();
+              }
+
+              private void hideSystemKeyboard() {
+                  try {
+                      InputMethodManager imm = (InputMethodManager) getSystemService(Context.INPUT_METHOD_SERVICE);
+                      if (imm == null) return;
+                      WebView webView = getBridge() != null ? getBridge().getWebView() : null;
+                      if (webView != null && webView.getWindowToken() != null) {
+                          imm.hideSoftInputFromWindow(webView.getWindowToken(), 0);
+                      }
+                      View current = getCurrentFocus();
+                      if (current != null && current.getWindowToken() != null) {
+                          imm.hideSoftInputFromWindow(current.getWindowToken(), 0);
+                      }
+                  } catch (Exception ignored) {}
+              }
+
+              private void showSafeKeyboard() {
+                  if (safeKeyboardContainer == null) return;
+                  hideSystemKeyboard();
+                  clearSystemClipboard();
+                  isSafeKeyboardVisible = true;
+                  safeKeyboardContainer.setVisibility(View.VISIBLE);
+              }
+
+              private void hideSafeKeyboard(boolean blurActiveElement) {
+                  uiHandler.removeCallbacks(backspaceRepeatRunnable);
+                  isSafeKeyboardVisible = false;
+                  if (safeKeyboardContainer != null) {
+                      safeKeyboardContainer.setVisibility(View.GONE);
+                  }
+                  if (blurActiveElement) {
+                      try {
+                          WebView webView = getBridge() != null ? getBridge().getWebView() : null;
+                          if (webView != null) {
+                              webView.evaluateJavascript(
+                                  "(function(){try{if(document.activeElement && typeof document.activeElement.blur==='function'){document.activeElement.blur();}}catch(e){}})();",
+                                  null
+                              );
+                          }
+                      } catch (Exception ignored) {}
+                  }
+                  enableImmersiveMode();
+              }
+
+              private void updateSafeKeyboardLetterCase() {
+                  boolean upper = isShiftActive || isCapsLockActive;
+                  for (Button btn : letterKeyButtons) {
+                      Object tag = btn.getTag();
+                      if (tag instanceof String) {
+                          String base = (String) tag;
+                          btn.setText(upper ? base.toUpperCase(Locale.ROOT) : base.toLowerCase(Locale.ROOT));
+                      }
+                  }
+                  if (shiftKeyButton != null) {
+                      GradientDrawable bg = new GradientDrawable();
+                      bg.setCornerRadius(dp(7));
+                      if (isCapsLockActive) {
+                          bg.setColor(Color.parseColor("#D97706"));
+                          shiftKeyButton.setText("⇪ CAPS");
+                      } else if (isShiftActive) {
+                          bg.setColor(Color.parseColor("#2563EB"));
+                          shiftKeyButton.setText("⇧");
+                      } else {
+                          bg.setColor(Color.parseColor("#334155"));
+                          shiftKeyButton.setText("⇧");
+                      }
+                      shiftKeyButton.setBackground(bg);
+                  }
+              }
+
+              private void sendSafeKeyToWebView(final String action, final String text) {
+                  try {
+                      WebView webView = getBridge() != null ? getBridge().getWebView() : null;
+                      if (webView == null) return;
+                      String quotedAction = JSONObject.quote(action != null ? action : "");
+                      String quotedText = JSONObject.quote(text != null ? text : "");
+                      String js = "(function(act, ch){" +
+                          "var el = document.activeElement;" +
+                          "if(!el || !el.tagName) return 'none';" +
+                          "var tag = el.tagName.toUpperCase();" +
+                          "if(tag !== 'INPUT' && tag !== 'TEXTAREA') return 'none';" +
+                          "if(el.readOnly || el.disabled) return 'none';" +
+                          "var proto = tag === 'TEXTAREA' ? window.HTMLTextAreaElement.prototype : window.HTMLInputElement.prototype;" +
+                          "var desc = Object.getOwnPropertyDescriptor(proto, 'value');" +
+                          "var nativeSetter = desc && desc.set;" +
+                          "var val = String(el.value || '');" +
+                          "var start = typeof el.selectionStart === 'number' ? el.selectionStart : val.length;" +
+                          "var end = typeof el.selectionEnd === 'number' ? el.selectionEnd : val.length;" +
+                          "var nextVal = val;" +
+                          "var nextCaret = start;" +
+                          "if(act === 'text'){" +
+                          "  nextVal = val.slice(0, start) + ch + val.slice(end);" +
+                          "  nextCaret = start + ch.length;" +
+                          "} else if(act === 'backspace'){" +
+                          "  if(start !== end){" +
+                          "    nextVal = val.slice(0, start) + val.slice(end);" +
+                          "    nextCaret = start;" +
+                          "  } else if(start > 0){" +
+                          "    nextVal = val.slice(0, start - 1) + val.slice(end);" +
+                          "    nextCaret = start - 1;" +
+                          "  }" +
+                          "} else if(act === 'enter'){" +
+                          "  if(tag === 'TEXTAREA'){" +
+                          "    nextVal = val.slice(0, start) + '\\n' + val.slice(end);" +
+                          "    nextCaret = start + 1;" +
+                          "  } else {" +
+                          "    el.dispatchEvent(new Event('change', { bubbles: true }));" +
+                          "    el.blur();" +
+                          "    return 'blur';" +
+                          "  }" +
+                          "}" +
+                          "if(nativeSetter){ nativeSetter.call(el, nextVal); } else { el.value = nextVal; }" +
+                          "try{ if(typeof el.setSelectionRange === 'function'){ el.setSelectionRange(nextCaret, nextCaret); } }catch(err){}" +
+                          "el.dispatchEvent(new Event('input', { bubbles: true }));" +
+                          "el.dispatchEvent(new Event('change', { bubbles: true }));" +
+                          "return 'ok';" +
+                          "})(" + quotedAction + "," + quotedText + ");";
+                      webView.evaluateJavascript(js, result -> {
+                          if (result != null && result.contains("blur")) {
+                              hideSafeKeyboard(false);
+                          }
+                      });
+                  } catch (Exception ignored) {}
+              }
+
+              private Button createSafeKeyButton(String label, float weight, int bgColor, int textColor, float textSp) {
+                  Button btn = new Button(this);
+                  btn.setText(label);
+                  btn.setTextColor(textColor);
+                  btn.setTextSize(TypedValue.COMPLEX_UNIT_SP, textSp);
+                  btn.setTypeface(null, Typeface.BOLD);
+                  btn.setAllCaps(false);
+                  btn.setIncludeFontPadding(false);
+                  btn.setPadding(dp(2), dp(2), dp(2), dp(2));
+                  btn.setMinWidth(0);
+                  btn.setMinHeight(0);
+                  btn.setFocusable(false);
+                  btn.setFocusableInTouchMode(false);
+                  btn.setHapticFeedbackEnabled(false);
+
+                  GradientDrawable normalBg = new GradientDrawable();
+                  normalBg.setColor(bgColor);
+                  normalBg.setCornerRadius(dp(7));
+                  btn.setBackground(normalBg);
+
+                  LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(0, dp(42), weight);
+                  params.setMargins(dp(2), dp(2), dp(2), dp(2));
+                  btn.setLayoutParams(params);
+                  return btn;
+              }
+
+              private LinearLayout createSafeKeyboardRow(int horizontalPadDp) {
+                  LinearLayout row = new LinearLayout(this);
+                  row.setOrientation(LinearLayout.HORIZONTAL);
+                  row.setGravity(Gravity.CENTER_VERTICAL);
+                  row.setPadding(dp(horizontalPadDp), dp(1), dp(horizontalPadDp), dp(1));
+                  row.setLayoutParams(new LinearLayout.LayoutParams(
+                      ViewGroup.LayoutParams.MATCH_PARENT,
+                      ViewGroup.LayoutParams.WRAP_CONTENT
+                  ));
+                  return row;
+              }
+
+              private LinearLayout buildSafeExamKeyboard() {
+                  letterKeyButtons.clear();
+
+                  LinearLayout container = new LinearLayout(this);
+                  container.setOrientation(LinearLayout.VERTICAL);
+                  container.setBackgroundColor(Color.parseColor("#0F172A"));
+                  container.setPadding(dp(4), dp(4), dp(4), dp(6));
+                  container.setVisibility(View.GONE);
+                  container.setClickable(true);
+                  container.setFocusable(false);
+                  container.setLayoutParams(new LinearLayout.LayoutParams(
+                      ViewGroup.LayoutParams.MATCH_PARENT,
+                      ViewGroup.LayoutParams.WRAP_CONTENT
+                  ));
+
+                  LinearLayout headerRow = new LinearLayout(this);
+                  headerRow.setOrientation(LinearLayout.HORIZONTAL);
+                  headerRow.setGravity(Gravity.CENTER_VERTICAL);
+                  headerRow.setPadding(dp(6), dp(2), dp(6), dp(4));
+                  headerRow.setLayoutParams(new LinearLayout.LayoutParams(
+                      ViewGroup.LayoutParams.MATCH_PARENT,
+                      ViewGroup.LayoutParams.WRAP_CONTENT
+                  ));
+
+                  TextView titleLabel = new TextView(this);
+                  titleLabel.setText("🔒 Keyboard Aman Ujian");
+                  titleLabel.setTextColor(Color.parseColor("#94A3B8"));
+                  titleLabel.setTextSize(TypedValue.COMPLEX_UNIT_SP, 11.5f);
+                  titleLabel.setTypeface(null, Typeface.BOLD);
+                  titleLabel.setLayoutParams(new LinearLayout.LayoutParams(
+                      0, ViewGroup.LayoutParams.WRAP_CONTENT, 1.0f
+                  ));
+                  headerRow.addView(titleLabel);
+
+                  Button btnClose = new Button(this);
+                  btnClose.setText("⌄ Tutup");
+                  btnClose.setTextColor(Color.WHITE);
+                  btnClose.setTextSize(TypedValue.COMPLEX_UNIT_SP, 11.5f);
+                  btnClose.setTypeface(null, Typeface.BOLD);
+                  btnClose.setAllCaps(false);
+                  btnClose.setIncludeFontPadding(false);
+                  btnClose.setPadding(dp(12), dp(4), dp(12), dp(4));
+                  btnClose.setMinWidth(0);
+                  btnClose.setMinHeight(0);
+                  btnClose.setFocusable(false);
+                  btnClose.setFocusableInTouchMode(false);
+                  GradientDrawable closeBg = new GradientDrawable();
+                  closeBg.setColor(Color.parseColor("#334155"));
+                  closeBg.setCornerRadius(dp(12));
+                  btnClose.setBackground(closeBg);
+                  btnClose.setOnClickListener(v -> hideSafeKeyboard(true));
+                  headerRow.addView(btnClose);
+                  container.addView(headerRow);
+
+                  int keyBg = Color.parseColor("#1E293B");
+                  int funcBg = Color.parseColor("#334155");
+                  int enterBg = Color.parseColor("#2563EB");
+                  int bkspBg = Color.parseColor("#7F1D1D");
+
+                  LinearLayout rowNumbers = createSafeKeyboardRow(0);
+                  String[] numbers = { "1", "2", "3", "4", "5", "6", "7", "8", "9", "0" };
+                  for (final String num : numbers) {
+                      Button btn = createSafeKeyButton(num, 1.0f, keyBg, Color.parseColor("#E2E8F0"), 15f);
+                      btn.setOnClickListener(v -> sendSafeKeyToWebView("text", num));
+                      rowNumbers.addView(btn);
+                  }
+                  container.addView(rowNumbers);
+
+                  LinearLayout rowTop = createSafeKeyboardRow(0);
+                  String[] topLetters = { "q", "w", "e", "r", "t", "y", "u", "i", "o", "p" };
+                  for (final String ch : topLetters) {
+                      Button btn = createSafeKeyButton(ch, 1.0f, keyBg, Color.WHITE, 15.5f);
+                      btn.setTag(ch);
+                      btn.setOnClickListener(v -> {
+                          String out = (isShiftActive || isCapsLockActive) ? ch.toUpperCase(Locale.ROOT) : ch;
+                          sendSafeKeyToWebView("text", out);
+                          if (isShiftActive && !isCapsLockActive) {
+                              isShiftActive = false;
+                              updateSafeKeyboardLetterCase();
+                          }
+                      });
+                      letterKeyButtons.add(btn);
+                      rowTop.addView(btn);
+                  }
+                  container.addView(rowTop);
+
+                  LinearLayout rowMid = createSafeKeyboardRow(12);
+                  String[] midLetters = { "a", "s", "d", "f", "g", "h", "j", "k", "l" };
+                  for (final String ch : midLetters) {
+                      Button btn = createSafeKeyButton(ch, 1.0f, keyBg, Color.WHITE, 15.5f);
+                      btn.setTag(ch);
+                      btn.setOnClickListener(v -> {
+                          String out = (isShiftActive || isCapsLockActive) ? ch.toUpperCase(Locale.ROOT) : ch;
+                          sendSafeKeyToWebView("text", out);
+                          if (isShiftActive && !isCapsLockActive) {
+                              isShiftActive = false;
+                              updateSafeKeyboardLetterCase();
+                          }
+                      });
+                      letterKeyButtons.add(btn);
+                      rowMid.addView(btn);
+                  }
+                  container.addView(rowMid);
+
+                  LinearLayout rowBot = createSafeKeyboardRow(0);
+                  shiftKeyButton = createSafeKeyButton("⇧", 1.45f, funcBg, Color.WHITE, 15f);
+                  shiftKeyButton.setOnClickListener(v -> {
+                      if (!isShiftActive && !isCapsLockActive) {
+                          isShiftActive = true;
+                      } else if (isShiftActive && !isCapsLockActive) {
+                          isShiftActive = false;
+                          isCapsLockActive = true;
+                      } else {
+                          isShiftActive = false;
+                          isCapsLockActive = false;
+                      }
+                      updateSafeKeyboardLetterCase();
+                  });
+                  rowBot.addView(shiftKeyButton);
+
+                  String[] botLetters = { "z", "x", "c", "v", "b", "n", "m" };
+                  for (final String ch : botLetters) {
+                      Button btn = createSafeKeyButton(ch, 1.0f, keyBg, Color.WHITE, 15.5f);
+                      btn.setTag(ch);
+                      btn.setOnClickListener(v -> {
+                          String out = (isShiftActive || isCapsLockActive) ? ch.toUpperCase(Locale.ROOT) : ch;
+                          sendSafeKeyToWebView("text", out);
+                          if (isShiftActive && !isCapsLockActive) {
+                              isShiftActive = false;
+                              updateSafeKeyboardLetterCase();
+                          }
+                      });
+                      letterKeyButtons.add(btn);
+                      rowBot.addView(btn);
+                  }
+
+                  Button btnBackspace = createSafeKeyButton("⌫", 1.55f, bkspBg, Color.WHITE, 16f);
+                  btnBackspace.setOnTouchListener((v, event) -> {
+                      int action = event.getAction();
+                      if (action == MotionEvent.ACTION_DOWN) {
+                          sendSafeKeyToWebView("backspace", "");
+                          uiHandler.removeCallbacks(backspaceRepeatRunnable);
+                          uiHandler.postDelayed(backspaceRepeatRunnable, 380);
+                          return true;
+                      } else if (action == MotionEvent.ACTION_UP || action == MotionEvent.ACTION_CANCEL) {
+                          uiHandler.removeCallbacks(backspaceRepeatRunnable);
+                          return true;
+                      }
+                      return false;
+                  });
+                  rowBot.addView(btnBackspace);
+                  container.addView(rowBot);
+
+                  LinearLayout rowBottom = createSafeKeyboardRow(0);
+                  String[] leftPunct = { ",", ".", "-" };
+                  for (final String p : leftPunct) {
+                      Button btn = createSafeKeyButton(p, 0.95f, funcBg, Color.WHITE, 16f);
+                      btn.setOnClickListener(v -> sendSafeKeyToWebView("text", p));
+                      rowBottom.addView(btn);
+                  }
+
+                  Button btnSpace = createSafeKeyButton("Spasi", 3.3f, keyBg, Color.parseColor("#CBD5E1"), 13.5f);
+                  btnSpace.setOnClickListener(v -> sendSafeKeyToWebView("text", " "));
+                  rowBottom.addView(btnSpace);
+
+                  String[] rightPunct = { "?", "'" };
+                  for (final String p : rightPunct) {
+                      Button btn = createSafeKeyButton(p, 0.95f, funcBg, Color.WHITE, 16f);
+                      btn.setOnClickListener(v -> sendSafeKeyToWebView("text", p));
+                      rowBottom.addView(btn);
+                  }
+
+                  Button btnEnter = createSafeKeyButton("↵", 1.55f, enterBg, Color.WHITE, 17f);
+                  btnEnter.setOnClickListener(v -> sendSafeKeyToWebView("enter", ""));
+                  rowBottom.addView(btnEnter);
+                  container.addView(rowBottom);
+
+                  return container;
+              }
+
+              private LinearLayout buildNetworkErrorOverlay() {
+                  LinearLayout overlay = new LinearLayout(this);
+                  overlay.setOrientation(LinearLayout.VERTICAL);
+                  overlay.setGravity(Gravity.CENTER);
+                  overlay.setBackgroundColor(Color.parseColor("#0F172A"));
+                  overlay.setPadding(dp(24), dp(24), dp(24), dp(24));
+                  overlay.setClickable(true);
+                  overlay.setFocusable(true);
+                  overlay.setVisibility(View.GONE);
+                  overlay.setLayoutParams(new FrameLayout.LayoutParams(
+                      ViewGroup.LayoutParams.MATCH_PARENT,
+                      ViewGroup.LayoutParams.MATCH_PARENT
+                  ));
+
+                  LinearLayout card = new LinearLayout(this);
+                  card.setOrientation(LinearLayout.VERTICAL);
+                  card.setGravity(Gravity.CENTER_HORIZONTAL);
+                  card.setPadding(dp(24), dp(24), dp(24), dp(24));
+                  GradientDrawable cardBg = new GradientDrawable();
+                  cardBg.setColor(Color.parseColor("#1E293B"));
+                  cardBg.setStroke(dp(1), Color.parseColor("#334155"));
+                  cardBg.setCornerRadius(dp(16));
+                  card.setBackground(cardBg);
+                  LinearLayout.LayoutParams cardParams = new LinearLayout.LayoutParams(
+                      ViewGroup.LayoutParams.MATCH_PARENT,
+                      ViewGroup.LayoutParams.WRAP_CONTENT
+                  );
+                  cardParams.setMargins(dp(12), 0, dp(12), 0);
+                  card.setLayoutParams(cardParams);
+
+                  TextView titleView = new TextView(this);
+                  titleView.setText("📡 Koneksi Internet Terganggu");
+                  titleView.setTextColor(Color.parseColor("#FDE047"));
+                  titleView.setTextSize(TypedValue.COMPLEX_UNIT_SP, 17f);
+                  titleView.setTypeface(null, Typeface.BOLD);
+                  titleView.setGravity(Gravity.CENTER);
+                  card.addView(titleView);
+
+                  TextView messageView = new TextView(this);
+                  messageView.setText("Koneksi internet terganggu, mencoba menghubungkan kembali...");
+                  messageView.setTextColor(Color.parseColor("#E2E8F0"));
+                  messageView.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14f);
+                  messageView.setGravity(Gravity.CENTER);
+                  LinearLayout.LayoutParams msgParams = new LinearLayout.LayoutParams(
+                      ViewGroup.LayoutParams.WRAP_CONTENT,
+                      ViewGroup.LayoutParams.WRAP_CONTENT
+                  );
+                  msgParams.setMargins(0, dp(10), 0, dp(6));
+                  messageView.setLayoutParams(msgParams);
+                  card.addView(messageView);
+
+                  TextView subHintView = new TextView(this);
+                  subHintView.setText("Mencoba ulang otomatis setiap 5 detik...");
+                  subHintView.setTextColor(Color.parseColor("#94A3B8"));
+                  subHintView.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12f);
+                  subHintView.setGravity(Gravity.CENTER);
+                  LinearLayout.LayoutParams hintParams = new LinearLayout.LayoutParams(
+                      ViewGroup.LayoutParams.WRAP_CONTENT,
+                      ViewGroup.LayoutParams.WRAP_CONTENT
+                  );
+                  hintParams.setMargins(0, 0, 0, dp(18));
+                  subHintView.setLayoutParams(hintParams);
+                  card.addView(subHintView);
+
+                  Button btnRetryNow = new Button(this);
+                  btnRetryNow.setText("🔄 Muat Ulang Sekarang");
+                  btnRetryNow.setTextColor(Color.WHITE);
+                  btnRetryNow.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13.5f);
+                  btnRetryNow.setTypeface(null, Typeface.BOLD);
+                  btnRetryNow.setAllCaps(false);
+                  btnRetryNow.setPadding(dp(20), dp(10), dp(20), dp(10));
+                  GradientDrawable retryBg = new GradientDrawable();
+                  retryBg.setColor(Color.parseColor("#2563EB"));
+                  retryBg.setStroke(dp(1), Color.parseColor("#60A5FA"));
+                  retryBg.setCornerRadius(dp(12));
+                  btnRetryNow.setBackground(retryBg);
+                  btnRetryNow.setOnClickListener(v -> {
+                      uiHandler.removeCallbacks(autoRetryRunnable);
+                      reloadWebViewNow();
+                      uiHandler.postDelayed(autoRetryRunnable, AUTO_RETRY_INTERVAL_MS);
+                      enableImmersiveMode();
+                  });
+                  card.addView(btnRetryNow);
+
+                  overlay.addView(card);
+                  return overlay;
+              }
+
+              private void showNetworkErrorOverlay(String failedUrl) {
+                  if (failedUrl != null && !failedUrl.trim().isEmpty()
+                          && !failedUrl.startsWith("chrome-error://")
+                          && !"about:blank".equals(failedUrl)) {
+                      lastFailedUrl = failedUrl;
+                  }
+                  runOnUiThread(() -> {
+                      isNetworkErrorVisible = true;
+                      if (networkErrorOverlay != null) {
+                          networkErrorOverlay.setVisibility(View.VISIBLE);
+                      }
+                      uiHandler.removeCallbacks(autoRetryRunnable);
+                      uiHandler.postDelayed(autoRetryRunnable, AUTO_RETRY_INTERVAL_MS);
+                  });
+              }
+
+              private void hideNetworkErrorOverlay() {
+                  runOnUiThread(() -> {
+                      isNetworkErrorVisible = false;
+                      lastFailedUrl = null;
+                      uiHandler.removeCallbacks(autoRetryRunnable);
+                      if (networkErrorOverlay != null) {
+                          networkErrorOverlay.setVisibility(View.GONE);
+                      }
+                  });
+              }
+
+              private void reloadWebViewNow() {
+                  runOnUiThread(() -> {
+                      try {
+                          WebView webView = getBridge() != null ? getBridge().getWebView() : null;
+                          if (webView != null) {
+                              String currentUrl = webView.getUrl();
+                              if (lastFailedUrl != null && !lastFailedUrl.isEmpty()
+                                      && (currentUrl == null || currentUrl.isEmpty()
+                                          || "about:blank".equals(currentUrl)
+                                          || currentUrl.startsWith("chrome-error://"))) {
+                                  webView.loadUrl(lastFailedUrl);
+                              } else {
+                                  webView.reload();
+                              }
+                          }
+                      } catch (Exception ignored) {}
+                  });
+              }
+
+              private void updateExamBadgeVisibility() {
+                  if (centerBannerText != null) {
+                      centerBannerText.setVisibility(isExamActive ? View.VISIBLE : View.INVISIBLE);
+                  }
+                  if (rightStatusLayout != null) {
+                      rightStatusLayout.setVisibility(View.VISIBLE);
+                  }
+              }
+
+              private void updateWifiIconState() {
+                  if (wifiIconView == null) return;
+                  try {
+                      ConnectivityManager cm = (ConnectivityManager) getSystemService(Context.CONNECTIVITY_SERVICE);
+                      if (cm == null) {
+                          wifiIconView.setSignalState(false, 0);
+                          return;
+                      }
+                      if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+                          Network net = cm.getActiveNetwork();
+                          if (net == null) {
+                              wifiIconView.setSignalState(false, 0);
+                              return;
+                          }
+                          NetworkCapabilities caps = cm.getNetworkCapabilities(net);
+                          if (caps == null) {
+                              wifiIconView.setSignalState(false, 0);
+                              return;
+                          }
+                          if (caps.hasTransport(NetworkCapabilities.TRANSPORT_WIFI)) {
+                              int bars = 4;
+                              try {
+                                  WifiManager wm = (WifiManager) getApplicationContext().getSystemService(Context.WIFI_SERVICE);
+                                  if (wm != null) {
+                                      WifiInfo info = wm.getConnectionInfo();
+                                      if (info != null) {
+                                          int level = WifiManager.calculateSignalLevel(info.getRssi(), 4);
+                                          bars = level + 1;
+                                      }
+                                  }
+                              } catch (Exception ignored) {}
+                              wifiIconView.setSignalState(true, bars);
+                          } else if (caps.hasTransport(NetworkCapabilities.TRANSPORT_CELLULAR)
+                                  || caps.hasTransport(NetworkCapabilities.TRANSPORT_ETHERNET)) {
+                              wifiIconView.setSignalState(true, 4);
+                          } else {
+                              wifiIconView.setSignalState(false, 0);
+                          }
+                      } else {
+                          NetworkInfo ni = cm.getActiveNetworkInfo();
+                          boolean connected = ni != null && ni.isConnected();
+                          wifiIconView.setSignalState(connected, connected ? 4 : 0);
+                      }
+                  } catch (Exception ignored) {
+                      wifiIconView.setSignalState(true, 4);
+                  }
+              }
+
+              private void updateStatusText() {
+                  updateWifiIconState();
+                  if (batteryText != null) {
+                      String bolt = isCharging ? "⚡" : "";
+                      batteryText.setText("🔋 " + batteryLevel + "%" + bolt);
+                      if (batteryLevel <= 15) {
+                          batteryText.setTextColor(Color.parseColor("#F87171"));
+                      } else if (batteryLevel <= 25) {
+                          batteryText.setTextColor(Color.parseColor("#FBBF24"));
+                      } else {
+                          batteryText.setTextColor(Color.parseColor("#34D399"));
+                      }
+                  }
+                  if (clockText != null) {
+                      String now = new SimpleDateFormat("HH:mm", Locale.getDefault()).format(new Date());
+                      clockText.setText("🕒 " + now);
+                  }
+              }
+
+              private void showExitConfirmationDialog() {
+                  hideSafeKeyboard(false);
+                  syncExitPinFromVps(null);
+
+                  AlertDialog.Builder builder = new AlertDialog.Builder(this);
+                  builder.setTitle("Keluar dari Syahill Exam VPS");
+                  builder.setMessage("Masukkan PIN Keluar APK dari Pengawas:");
+
+                  final EditText input = new EditText(this);
+                  input.setInputType(InputType.TYPE_CLASS_NUMBER | InputType.TYPE_NUMBER_VARIATION_PASSWORD);
+                  input.setHint("Masukkan PIN Keluar APK");
+                  input.setPadding(dp(16), dp(12), dp(16), dp(12));
+                  builder.setView(input);
+
+                  builder.setPositiveButton("Keluar Aplikasi", (dialog, which) -> {
+                      final String entered = input.getText().toString().trim();
+                      if (dynamicExitPin.equals(entered)) {
+                          exitExamApp();
+                      } else {
+                          syncExitPinFromVps(() -> {
+                              if (dynamicExitPin.equals(entered)) {
+                                  exitExamApp();
+                              } else {
+                                  Toast.makeText(this, "PIN salah! Hubungi Mr. Sahil / Pengawas.", Toast.LENGTH_SHORT).show();
+                                  enableImmersiveMode();
+                              }
+                          });
+                      }
+                  });
+                  builder.setNegativeButton("Batal", (dialog, which) -> {
+                      dialog.cancel();
+                      enableImmersiveMode();
+                  });
+                  builder.show();
+              }
+
+              private void exitExamApp() {
+                  try {
+                      stopLockTask();
+                  } catch (Exception ignored) {}
+                  finishAndRemoveTask();
+              }
+
+              private int dp(int value) {
+                  return Math.round(TypedValue.applyDimension(
+                      TypedValue.COMPLEX_UNIT_DIP, value, getResources().getDisplayMetrics()
+                  ));
+              }
+
+              @Override
+              public void onDestroy() {
+                  uiHandler.removeCallbacks(tickerRunnable);
+                  uiHandler.removeCallbacks(autoRetryRunnable);
+                  uiHandler.removeCallbacks(backspaceRepeatRunnable);
+                  pinSyncExecutor.shutdownNow();
+                  try {
+                      unregisterReceiver(batteryReceiver);
+                  } catch (Exception ignored) {}
+                  super.onDestroy();
+              }
+
+              @Override
+              public void onStart() {
+                  super.onStart();
+                  try {
+                      WebView webView = getBridge().getWebView();
+                      if (webView != null) {
+                          if (!webViewConfigured) {
+                              webViewConfigured = true;
+                              WebSettings settings = webView.getSettings();
+                              settings.setSupportZoom(true);
+                              settings.setBuiltInZoomControls(true);
+                              settings.setDisplayZoomControls(false);
+
+                              webView.setLongClickable(false);
+                              webView.setOnLongClickListener(v -> true);
+                              webView.setHapticFeedbackEnabled(false);
+
+                              webView.setOnFocusChangeListener((v, hasFocus) -> {
+                                  if (hasFocus) {
+                                      clearSystemClipboard();
+                                      if (isExamActive) {
+                                          hideSystemKeyboard();
+                                      }
+                                  }
+                              });
+
+                              if (webView instanceof SafeExamWebView) {
+                                  SafeExamWebView safeWv = (SafeExamWebView) webView;
+                                  safeWv.setExamModeActive(isExamActive);
+                                  safeWv.setOnWebViewFocusGainedListener(() -> {
+                                      clearSystemClipboard();
+                                      if (isExamActive) {
+                                          hideSystemKeyboard();
+                                      }
+                                  });
+                                  safeWv.setOnExamImeInterceptListener(() -> {
+                                      if (isExamActive) {
+                                          clearSystemClipboard();
+                                          hideSystemKeyboard();
+                                      }
+                                  });
+                              }
+
+                              webView.addJavascriptInterface(new AndroidExamLockBridge(), "AndroidExamLock");
+                              webView.setWebChromeClient(new WebChromeClient() {
+                                  @Override
+                                  public void onPermissionRequest(final PermissionRequest request) {
+                                      runOnUiThread(() -> request.grant(request.getResources()));
+                                  }
+                              });
+                              webView.setWebViewClient(new BridgeWebViewClient(getBridge()) {
+                                  @Override
+                                  public void onPageStarted(WebView view, String url, Bitmap favicon) {
+                                      super.onPageStarted(view, url, favicon);
+                                      if (url != null && !url.startsWith("chrome-error://") && !"about:blank".equals(url)) {
+                                          hasMainFrameError = false;
+                                      }
+                                  }
+
+                                  @Override
+                                  public void onReceivedError(WebView view, WebResourceRequest request, WebResourceError error) {
+                                      if (request != null && request.isForMainFrame()) {
+                                          hasMainFrameError = true;
+                                          String failed = request.getUrl() != null ? request.getUrl().toString() : null;
+                                          showNetworkErrorOverlay(failed);
+                                          return;
+                                      }
+                                      super.onReceivedError(view, request, error);
+                                  }
+
+                                  @SuppressWarnings("deprecation")
+                                  @Override
+                                  public void onReceivedError(WebView view, int errorCode, String description, String failingUrl) {
+                                      if (Build.VERSION.SDK_INT < Build.VERSION_CODES.M) {
+                                          hasMainFrameError = true;
+                                          showNetworkErrorOverlay(failingUrl);
+                                          return;
+                                      }
+                                      super.onReceivedError(view, errorCode, description, failingUrl);
+                                  }
+
+                                  @Override
+                                  public void onPageFinished(WebView view, String url) {
+                                      super.onPageFinished(view, url);
+                                      injectAntiCopyGuard();
+                                      if (!hasMainFrameError && url != null
+                                              && !url.startsWith("chrome-error://")
+                                              && !"about:blank".equals(url)) {
+                                          hideNetworkErrorOverlay();
+                                      }
+                                  }
+                              });
+                          }
+                          injectAntiCopyGuard();
+                      }
+                  } catch (Exception ignored) {}
+              }
+
+              @Override
+              public void onResume() {
+                  super.onResume();
+                  syncExitPinFromVps(null);
+                  clearSystemClipboard();
+                  injectAntiCopyGuard();
+                  enableImmersiveMode();
+                  enforceLockTask();
+                  runSecurityAudit();
+              }
+
+              @Override
+              public void onWindowFocusChanged(boolean hasFocus) {
+                  super.onWindowFocusChanged(hasFocus);
+                  if (hasFocus) {
+                      clearSystemClipboard();
+                      injectAntiCopyGuard();
+                      enableImmersiveMode();
+                      enforceLockTask();
+                      runSecurityAudit();
+                  } else if (isExamActive) {
+                      Toast.makeText(this, "⚠️ Peringatan: Jangan membuka aplikasi mengambang / layar lain saat ujian!", Toast.LENGTH_LONG).show();
+                  }
+              }
+
+              @Override
+              public boolean dispatchKeyEvent(KeyEvent event) {
+                  int keyCode = event.getKeyCode();
+                  if (keyCode == KeyEvent.KEYCODE_BACK ||
+                      keyCode == KeyEvent.KEYCODE_APP_SWITCH ||
+                      keyCode == KeyEvent.KEYCODE_HOME) {
+                      return true;
+                  }
+                  return super.dispatchKeyEvent(event);
+              }
+
+              private void enforceLockTask() {
+                  try {
+                      ActivityManager am = (ActivityManager) getSystemService(Context.ACTIVITY_SERVICE);
+                      if (am != null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+                          if (am.getLockTaskModeState() == ActivityManager.LOCK_TASK_MODE_NONE) {
+                              startLockTask();
+                          }
+                      } else {
+                          startLockTask();
+                      }
+                  } catch (Exception ignored) {}
+              }
+
+              private void enableImmersiveMode() {
+                  WindowCompat.setDecorFitsSystemWindows(getWindow(), false);
+                  WindowInsetsControllerCompat controller = WindowCompat.getInsetsController(getWindow(), getWindow().getDecorView());
+                  if (controller != null) {
+                      controller.hide(WindowInsetsCompat.Type.systemBars());
+                      controller.setSystemBarsBehavior(WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE);
+                  }
+                  View decorView = getWindow().getDecorView();
+                  decorView.setSystemUiVisibility(
+                      View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY
+                      | View.SYSTEM_UI_FLAG_LAYOUT_STABLE
+                      | View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION
+                      | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN
+                      | View.SYSTEM_UI_FLAG_HIDE_NAVIGATION
+                      | View.SYSTEM_UI_FLAG_FULLSCREEN
+                  );
+              }
+          }
+          EOF
+
+      - name: Build Debug APK
+        run: |
+          SDK_ROOT="${ANDROID_SDK_ROOT:-${ANDROID_HOME:-/usr/local/lib/android/sdk}}"
+          export ANDROID_HOME="$SDK_ROOT"
+          export ANDROID_SDK_ROOT="$SDK_ROOT"
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleDebug --no-daemon
+
+      - name: Upload APK Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: syahill-cbt-vps-apk
+          path: android/app/build/outputs/apk/debug/app-debug.apk
