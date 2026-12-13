@@ -1908,8 +1908,24 @@ jobs:
           export ANDROID_HOME="$SDK_ROOT"
           export ANDROID_SDK_ROOT="$SDK_ROOT"
           cd android
+
+          python3 - <<'EOF'
+          import glob
+
+          for path in glob.glob("**/*.gradle", recursive=True):
+              with open(path, "r", encoding="utf-8") as f:
+                  txt = f.read()
+              orig = txt
+              txt = txt.replace("kotlin-stdlib-jdk8:2.2.0", "kotlin-stdlib-jdk8:1.9.24")
+              txt = txt.replace("kotlinVersion = '2.2.0'", "kotlinVersion = '1.9.24'")
+              txt = txt.replace('kotlinVersion = "2.2.0"', 'kotlinVersion = "1.9.24"')
+              if txt != orig:
+                  with open(path, "w", encoding="utf-8") as f:
+                      f.write(txt)
+          EOF
+
           chmod +x gradlew
-          ./gradlew assembleDebug --no-daemon
+          ./gradlew assembleDebug --no-daemon --refresh-dependencies
 
       - name: Upload APK Artifact
         uses: actions/upload-artifact@v4
