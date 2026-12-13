@@ -25,6 +25,17 @@ jobs:
           distribution: temurin
           java-version: 21
 
+      - name: Cache Gradle packages
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: gradle-${{ runner.os }}-jdk21-${{ hashFiles('android/**/*.gradle*', 'android/gradle/wrapper/gradle-wrapper.properties') }}
+          restore-keys: |
+            gradle-${{ runner.os }}-jdk21-
+            gradle-${{ runner.os }}-
+
       - name: Install Android SDK packages
         run: |
           SDK_ROOT="${ANDROID_SDK_ROOT:-${ANDROID_HOME:-/usr/local/lib/android/sdk}}"
@@ -203,7 +214,7 @@ jobs:
           if patched == 0:
               fallback_path = os.path.join(dst_dir, "bridge_layout_main.xml")
               fallback_xml = f'''<?xml version="1.0" encoding="utf-8"?>
-          <androidx.coordinatorlayout.widget.CoordinatorLayout xmlns:android="http://schemas.android.com/apk/res/android"
+          <androidx.coordinatorlayout.widget.CoordinatorLayout xmlns:android="http://schemas.android.com/res/android"
               android:layout_width="match_parent"
               android:layout_height="match_parent">
 
@@ -1929,7 +1940,16 @@ jobs:
           EOF
 
           chmod +x gradlew
-          ./gradlew assembleDebug --no-daemon --refresh-dependencies
+          attempt=1
+          max_attempts=3
+          until ./gradlew assembleDebug --no-daemon; do
+            if [ "$attempt" -ge "$max_attempts" ]; then
+              exit 1
+            fi
+            echo "Gradle build gagal pada percobaan ke-$attempt, mencoba ulang dalam 10 detik..."
+            attempt=$((attempt + 1))
+            sleep 10
+          done
 
       - name: Upload APK Artifact
         uses: actions/upload-artifact@v4
